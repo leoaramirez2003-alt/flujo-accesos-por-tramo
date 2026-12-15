@@ -3,7 +3,8 @@
 Diagrama interactivo por componentes (carriles) y tramos de control para dar de alta, entregar, restablecer, dar de baja y revisar usuarios de una aplicación sin que nadie más que el usuario conozca su contraseña.
 
 - `index.html`: el diagrama. Se abre en cualquier navegador; no necesita internet ni instalar nada.
-- `GUION.md`: guion para presentarlo.
+- `GUION.md`: guion para presentarlo, versión genérica.
+- `guion-completo.html`: guion completo para la sesión, con un diagrama por tramo; el contenido está cifrado y pide contraseña.
 - `presentacion.html`: presentación de 27 diapositivas con la identidad de ERA, un diagrama por tramo y con las normas que se aplican (ISO/IEC 27001, OWASP ASVS, NIST SP 800-63, guías de OWASP, Microsoft y el manual de auditoría), con sus logotipos y portadas.
 - `assets/` y `ASSETS.md`: imágenes de las normas y sus créditos.
 
