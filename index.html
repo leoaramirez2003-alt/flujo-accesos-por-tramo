@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alta y entrega de usuarios · Flujo por componentes y tramos de control</title>
+<style>
+  :root{
+    --navy:#140D56; --ink:#1e1b4b; --muted:#5b5f7a; --line:#3b3f5c; --bg:#f6f7fb; --card:#ffffff;
+    --act-bg:#E8F5E9; --act-bd:#2E7D32; --act-tx:#1B5E20;
+    --dec-bg:#FFC107; --dec-bd:#9A6500; --dec-tx:#352500;
+    --reg-bg:#FFF3E0; --reg-bd:#E65100; --reg-tx:#BF360C;
+    --env-bg:#F3E5F5; --env-bd:#7B1FA2; --env-tx:#4A148C;
+    --ini-bg:#E3F2FD; --ini-bd:#1565C0; --ini-tx:#0D47A1;
+    --ok-bg:#4CAF50;  --ok-bd:#2E7D32;  --ok-tx:#102A13;
+    --off-bg:#E0E0E0; --off-bd:#616161; --off-tx:#212121;
+    --lane-w:180px; --col-w:178px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg)}
+  header.top{position:fixed;top:0;left:0;right:0;height:56px;background:var(--navy);color:#fff;display:flex;align-items:center;gap:16px;padding:0 20px;z-index:50}
+  header.top h1{font-size:16px;font-weight:600;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  header.top .sp{flex:1}
+  header.top button{background:transparent;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:6px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+  header.top button:hover,header.top button:focus-visible{background:rgba(255,255,255,.15);outline:none}
+  .progress{position:fixed;top:56px;left:0;height:3px;background:#FFC107;z-index:50;transition:width .25s}
+  nav.idx{position:fixed;top:72px;left:16px;width:230px;bottom:16px;overflow:auto;z-index:40}
+  nav.idx ol{list-style:none;margin:0;padding:0}
+  nav.idx a{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:13px;line-height:1.3;border-left:3px solid transparent}
+  nav.idx a .n{flex:0 0 26px;height:26px;border-radius:50%;background:#e4e6f2;color:var(--navy);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:12px}
+  nav.idx a.on{background:#fff;border-left-color:var(--navy);box-shadow:0 1px 3px rgba(20,13,86,.12)}
+  nav.idx a.on .n{background:var(--navy);color:#fff}
+  nav.idx a:focus-visible{outline:2px solid var(--navy)}
+  main{position:fixed;top:59px;left:262px;right:0;bottom:0;overflow-y:auto;scroll-snap-type:y proximity;scroll-behavior:smooth}
+  section.tramo{min-height:calc(100vh - 59px);scroll-snap-align:start;padding:22px 26px 34px}
+  .tramo-head{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap;margin-bottom:14px}
+  .tramo-head .num{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+  .tramo-head h2{margin:2px 0 6px;font-size:24px;color:var(--navy)}
+  .tramo-head p.obj{margin:0;max-width:720px;color:var(--muted);font-size:14px;line-height:1.45}
+  .who{margin-left:auto;min-width:260px;max-width:360px;background:#fff;border:1px solid #d9dcec;border-radius:10px;padding:10px 14px}
+  .who .lbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .who .val{font-size:15px;font-weight:700;margin-top:4px;display:flex;gap:8px;align-items:center}
+  .who .val .dot{width:12px;height:12px;border-radius:50%;flex:0 0 12px}
+  .who .sub{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.35}
+  .controls{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+  .ctl{background:#fff;border:1px solid #d9dcec;border-left:4px solid var(--navy);border-radius:8px;padding:7px 10px;font-size:12.5px;line-height:1.35;max-width:420px}
+  .ctl b{color:var(--navy);margin-right:4px}
+  .lanes-wrap{background:var(--card);border:1px solid #d9dcec;border-radius:12px;overflow-x:auto}
+  .lanes{position:relative;display:grid;min-width:max-content}
+  .lane-label{grid-column:1;background:#f0f1f8;border-right:1px solid #d9dcec;border-bottom:1px solid #e6e8f2;padding:10px 12px;font-size:12.5px;font-weight:700;color:var(--navy);display:flex;flex-direction:column;justify-content:center;position:sticky;left:0;z-index:3}
+  .lane-label small{font-weight:400;color:var(--muted);font-size:11.5px;margin-top:3px}
+  .lane-bg{border-bottom:1px solid #e6e8f2;z-index:0}
+  .lane-bg.prov{background:repeating-linear-gradient(135deg,#fafafa 0 10px,#f1f1f1 10px 20px)}
+  .lane-label.prov{background:#ececec;color:#424242}
+  .empty-note{align-self:center;justify-self:start;font-size:11.5px;color:#9aa0b8;padding-left:14px;z-index:1;font-style:italic}
+  svg.arrows{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:visible}
+  svg.arrows path{fill:none;stroke:var(--line);stroke-width:1.6}
+  svg.arrows text{font-size:11.5px;font-weight:700;fill:var(--ink)}
+  svg.arrows rect.lb{fill:#fff}
+  .node{position:relative;z-index:2;align-self:center;justify-self:center;width:calc(var(--col-w) - 26px);margin:12px 0;padding:9px 10px;font-size:12.5px;line-height:1.32;text-align:center;border:1.6px solid;border-radius:6px;cursor:pointer;transition:transform .12s, box-shadow .12s;background:#fff}
+  .node:hover,.node:focus-visible{transform:translateY(-1px);box-shadow:0 3px 10px rgba(20,13,86,.18);outline:none}
+  .node:focus-visible{box-shadow:0 0 0 3px rgba(20,13,86,.35)}
+  .node.actividad{background:var(--act-bg);border-color:var(--act-bd);color:var(--act-tx)}
+  .node.envio{background:var(--env-bg);border-color:var(--env-bd);color:var(--env-tx)}
+  .node.registro{background:var(--reg-bg);border-color:var(--reg-bd);color:var(--reg-tx);border-radius:50% / 14px;padding:14px 10px}
+  .node.inicio{background:var(--ini-bg);border-color:var(--ini-bd);color:var(--ini-tx);border-radius:999px;padding:10px 14px}
+  .node.resultado{background:var(--ok-bg);border-color:var(--ok-bd);color:var(--ok-tx);border-radius:999px;padding:10px 14px;font-weight:600}
+  .node.sinacceso{background:var(--off-bg);border-color:var(--off-bd);color:var(--off-tx);border-style:dashed}
+  .node.sinacceso::before{content:"Sin acceso · ";font-weight:700}
+  .node.decision{border:none;background:transparent;height:118px;display:flex;align-items:center;justify-content:center;padding:0 22%;color:var(--dec-tx);font-weight:600;font-size:12px}
+  .node.decision::before{content:"";position:absolute;inset:0;background:var(--dec-bd);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);z-index:-2}
+  .node.decision::after{content:"";position:absolute;inset:2px 3px;background:var(--dec-bg);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);z-index:-1}
+  .node.decision span{position:relative}
+  .pager{display:flex;gap:10px;margin-top:14px}
+  .pager button{background:#fff;border:1px solid #c9cde3;border-radius:8px;padding:8px 14px;font:inherit;font-size:13px;color:var(--navy);cursor:pointer}
+  .pager button:hover,.pager button:focus-visible{background:#eef0fa;outline:none}
+  .legend{display:flex;flex-wrap:wrap;gap:10px 18px;font-size:12px;color:var(--muted);margin:10px 0 0}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .legend i{display:inline-block;width:22px;height:14px;border:1.5px solid}
+  /* Comparación inicial */
+  .compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:1100px}
+  .compare .col{background:#fff;border:1px solid #d9dcec;border-radius:12px;padding:16px 18px}
+  .compare h3{margin:0 0 10px;font-size:16px}
+  .compare .hoy h3{color:#9A3412}
+  .compare .debe h3{color:#1B5E20}
+  .compare ol{margin:0;padding-left:20px;font-size:13.5px;line-height:1.5}
+  .compare li{margin-bottom:6px}
+  .key{max-width:1100px;margin:16px 0 0;background:#fff8e1;border:1px solid #f0d78c;border-radius:10px;padding:12px 16px;font-size:14px;line-height:1.45}
+  /* Panel de detalle */
+  aside.det{position:fixed;top:59px;right:0;bottom:0;width:380px;max-width:92vw;background:#fff;border-left:1px solid #d9dcec;box-shadow:-6px 0 18px rgba(20,13,86,.12);transform:translateX(105%);transition:transform .2s;z-index:60;padding:18px 20px;overflow:auto}
+  aside.det.open{transform:none}
+  aside.det h3{margin:0 0 4px;padding-right:76px;color:var(--navy);font-size:17px;line-height:1.3}
+  aside.det .meta{font-size:12px;color:var(--muted);margin-bottom:12px}
+  aside.det dl{margin:0}
+  aside.det dt{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-top:12px}
+  aside.det dd{margin:4px 0 0;font-size:13.5px;line-height:1.45}
+  aside.det .close{position:absolute;top:12px;right:12px;border:1px solid #c9cde3;background:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;font:inherit}
+  .help{font-size:12px;color:var(--muted);margin-top:8px}
+  @media (max-width:980px){nav.idx{display:none}main{left:0}.compare{grid-template-columns:1fr}}
+  @media print{
+    header.top,nav.idx,.progress,aside.det,.pager{display:none!important}
+    main{position:static;overflow:visible}
+    section.tramo{min-height:auto;page-break-after:always;padding:10px}
+    .lanes-wrap{overflow:visible}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Alta y entrega de usuarios · flujo por componentes y tramos de control</h1>
+  <div class="sp"></div>
+  <button id="prevBtn" aria-label="Tramo anterior">← Anterior</button>
+  <button id="nextBtn" aria-label="Tramo siguiente">Siguiente →</button>
+</header>
+<div class="progress" id="progress"></div>
+<nav class="idx" aria-label="Tramos de control"><ol id="idx"></ol></nav>
+<main id="main"></main>
+<aside class="det" id="det" aria-live="polite">
+  <button class="close" id="detClose" aria-label="Cerrar detalle">Cerrar</button>
+  <div id="detBody"></div>
+</aside>
+
+<script>
+/* ===== Fuente editable del diagrama =====
+   Estado: propuesta de referencia. Versión pública sin datos de ninguna organización.
+   Carriles = componentes; cada tramo = un tramo de control.
+   tipo: inicio | actividad | envio | decision | registro | resultado | sinacceso
+   ruta de flecha: "h" (horizontal primero, por defecto) o "v" (vertical primero). */
+const CARRILES = [
+  {id:"sol", nombre:"Jefe del área (Coordinador)", sub:"Pide y autoriza el acceso de su equipo"},
+  {id:"aut", nombre:"Dirección", sub:"Autoriza perfiles privilegiados"},
+  {id:"adm", nombre:"Sistemas", sub:"Da de alta; nunca ve contraseñas"},
+  {id:"sis", nombre:"Sistema", sub:"Genera, envía, invalida y registra"},
+  {id:"usu", nombre:"Usuario", sub:"Único que conoce su contraseña"},
+  {id:"pro", nombre:"Proveedor", sub:"Soporte técnico", prov:true}
+];
+const QUIEN = {
+  nadie:{t:"Nadie", c:"#9e9e9e"},
+  nadieCodigo:{t:"Nadie", c:"#9e9e9e"},
+  usuario:{t:"Sólo el usuario", c:"#2E7D32"}
+};
+const TRAMOS = [
+ {id:"t0", corto:"Qué se corrige", intro:true},
+ {id:"t1", corto:"Solicitud autorizada", titulo:"Solicitud autorizada por el jefe del área",
+  objetivo:"El jefe del área pide y firma el acceso de su equipo, por escrito y con folio (regla 5). Nadie recibe listas de personas por mensajería ni pide cuentas por su cuenta.",
+  quien:"nadie", quienSub:"Todavía no existe ninguna credencial.",
+  controles:[["C1.1","La solicitud entra por un canal institucional, recibe folio y la firma el jefe del área (regla 5); nunca una lista enviada por mensajería."],["C1.2","Nadie pide ni autoriza su propio acceso."],["C1.3","El perfil sale de la matriz de permisos por perfil y las cuentas que revisa se anotan una por una, como en la columna «Cuentas que revisa»."]],
+  pasos:[
+   {id:"s1",c:"sol",col:1,tipo:"inicio",t:"Necesidad de acceso: ingreso, cambio de puesto o proyecto"},
+   {id:"s2",c:"sol",col:2,tipo:"actividad",t:"Llena y firma la solicitud: persona, perfil, cuentas que revisa, ambiente y vigencia",
+    d:{que:"El jefe del área captura la solicitud: nombre, buzón institucional, puesto, perfil de la matriz (Analista, Coordinador, Sistemas, Administrador o Cliente/Cedente), cuentas que revisa, ambiente (prueba o producción), fecha de inicio, vigencia y justificación. Al firmarla, la autoriza (regla 5).",control:"C1.1 y C1.3",evidencia:"Solicitud con folio, fecha y firma del jefe del área."}},
+   {id:"s3",c:"sis",col:3,tipo:"decision",t:"¿Completa y para otra persona?",
+    d:{que:"Se revisa que estén todos los campos y que quien pide no sea la misma persona que recibirá el acceso.",control:"C1.2"}},
+   {id:"s4",c:"sol",col:4,tipo:"resultado",t:"Devuelta para completar; vuelve a iniciar este tramo"},
+   {id:"s5",c:"sis",col:4,tipo:"registro",t:"Registro «Solicitud registrada»",d:{que:"Queda el evento con folio, autor, hora y detalle completo.",evidencia:"Evento en la bitácora del proceso."}},
+   {id:"p1",c:"pro",col:2,tipo:"sinacceso",t:"no recibe listas de personas ni pide cuentas para la organización"}
+  ],
+  flechas:[["s1","s2"],["s2","s3"],["s3","s4","No","v"],["s3","s5","Sí"]]
+ },
+ {id:"t2", corto:"Perfiles privilegiados", titulo:"Revisión del perfil y perfiles privilegiados",
+  objetivo:"El acceso de un analista o coordinador queda autorizado con la firma del jefe del área. Los perfiles que pueden cambiar el sistema o ver todo (Administrador, Sistemas y las cuentas del proveedor) necesitan además la aprobación de Dirección.",
+  quien:"nadie", quienSub:"Todavía no existe ninguna credencial.",
+  controles:[["C2.1","El permiso sale de la matriz de permisos por perfil del área usuaria; nada fuera de ella."],["C2.2","Administrador, Sistemas y cuentas del proveedor requieren aprobación expresa de Dirección."],["C2.3","Toda cuenta del proveedor tiene fecha de vencimiento (máximo 90 días, renovable) y segundo factor."]],
+  pasos:[
+   {id:"a1",c:"sis",col:1,tipo:"actividad",t:"Compara perfil y cuentas con la matriz de permisos",d:{que:"Revisa que el perfil exista en la matriz y que las cuentas pedidas sean del área del jefe que firma.",control:"C2.1"}},
+   {id:"a2",c:"sis",col:2,tipo:"decision",t:"¿Perfil privilegiado?",d:{que:"Privilegiado: Administrador, Sistemas o cuenta del proveedor.",control:"C2.2"}},
+   {id:"a3",c:"aut",col:3,tipo:"decision",t:"¿Dirección aprueba?",d:{control:"C2.2 y C2.3"}},
+   {id:"a6",c:"sol",col:4,tipo:"resultado",t:"Rechazada con motivo; registro «Solicitud rechazada»"},
+   {id:"a4",c:"sis",col:5,tipo:"registro",t:"Registro «Solicitud aprobada»"},
+   {id:"p2",c:"pro",col:2,tipo:"sinacceso",t:"no autoriza accesos ni tiene cuentas sin vencimiento"}
+  ],
+  flechas:[["a1","a2"],["a2","a3","Sí","v"],["a2","a4","No"],["a3","a6","No","v"],["a3","a4","Sí"]]
+ },
+ {id:"t3", corto:"Alta de la cuenta", titulo:"Alta de la cuenta",
+  objetivo:"Sistemas crea la cuenta exactamente como se autorizó. La cuenta nace bloqueada y sin contraseña: nadie puede elegirla ni verla.",
+  quien:"nadie", quienSub:"La cuenta existe, pero sin contraseña.",
+  controles:[["C3.1","Sin folio aprobado no hay alta."],["C3.2","La cuenta nace sin contraseña; Sistemas no captura, no elige y no ve contraseñas."],["C3.3","Una cuenta por persona, con su buzón institucional; ninguna cuenta genérica o compartida."]],
+  pasos:[
+   {id:"b1",c:"adm",col:1,tipo:"inicio",t:"Recibe la solicitud aprobada con su folio"},
+   {id:"b2",c:"adm",col:2,tipo:"actividad",t:"Crea la cuenta con el buzón institucional y el perfil aprobado",d:{que:"Sólo el perfil y las cuentas visibles autorizados; nada más.",control:"C3.1 y C3.3"}},
+   {id:"b3",c:"sis",col:3,tipo:"actividad",t:"La cuenta nace bloqueada y sin contraseña",d:{que:"El sistema no genera ni muestra ninguna contraseña temporal. Esto corrige la práctica actual, en la que quien da de alta ve la contraseña y la comparte.",control:"C3.2"}},
+   {id:"b4",c:"sis",col:4,tipo:"registro",t:"Registro «Cuenta creada» con autor y folio"},
+   {id:"p3",c:"pro",col:2,tipo:"sinacceso",t:"no crea cuentas de personas de la organización"}
+  ],
+  flechas:[["b1","b2"],["b2","b3"],["b3","b4"]]
+ },
+ {id:"t4", corto:"Entrega por dos canales", titulo:"Entrega por dos canales",
+  objetivo:"La activación se entrega en dos piezas por canales distintos. Ninguna sirve sola y ninguna es la contraseña. El proveedor no recibe ni ve ninguna de las dos.",
+  quien:"nadieCodigo", quienSub:"Todavía no existe contraseña. El administrador conoce sólo el código, que no sirve sin el enlace.",
+  controles:[["C4.1","Dos piezas por dos canales: el enlace solo o el código solo no sirven."],["C4.2","El enlace es aleatorio, de un solo uso y vence en 24 horas."],["C4.3","Nada se envía por mensajería instantánea, en copia ni a listas de personas."],["C4.4","Antes de dictar el código, el administrador confirma la identidad de la persona."],["C4.5","El enlace sale sólo del buzón institucional de avisos de la organización: nadie lo lee y no guarda copia. Nunca desde el buzón del administrador ni desde un correo del proveedor."]],
+  pasos:[
+   {id:"e1",c:"sis",col:1,tipo:"actividad",t:"Genera un enlace aleatorio de un solo uso que vence en 24 horas",d:{que:"El enlace sirve sólo para activar esta cuenta y sólo una vez.",control:"C4.2"}},
+   {id:"e2",c:"sis",col:2,tipo:"envio",t:"Envía el enlace desde el buzón de avisos de la organización al buzón de la persona",d:{que:"Remitente: siempre el mismo buzón institucional de avisos de la organización, que nadie lee y que no guarda copia de lo enviado. Destinatario: sólo el buzón institucional de la persona, sin copias. Si saliera del buzón del administrador, él tendría las dos piezas (enlace y código). Si la persona no tiene buzón institucional, no se da de alta.",control:"C4.3 y C4.5"}},
+   {id:"e3",c:"adm",col:2,tipo:"actividad",t:"Recibe del sistema un código de continuación de 6 dígitos",d:{que:"El código no es la contraseña y no sirve sin el enlace.",control:"C4.1"}},
+   {id:"e4",c:"adm",col:3,tipo:"envio",t:"Confirma la identidad y dicta el código por llamada de voz",d:{que:"Nunca por escrito ni por mensajería. Si no puede confirmar la identidad, no dicta el código.",control:"C4.3 y C4.4"}},
+   {id:"e7",c:"sis",col:3,tipo:"registro",t:"Registro «Enlace enviado» con hora de vencimiento"},
+   {id:"e5",c:"usu",col:3,tipo:"actividad",t:"Recibe el enlace en su buzón"},
+   {id:"e6",c:"usu",col:4,tipo:"actividad",t:"Recibe el código por voz"},
+   {id:"p4",c:"pro",col:2,tipo:"sinacceso",t:"no recibe ni ve el enlace ni el código"}
+  ],
+  flechas:[["e1","e2"],["e1","e3","","v"],["e2","e7"],["e2","e5","enlace","v"],["e3","e4"],["e4","e6","código"]]
+ },
+ {id:"t5", corto:"Activación", titulo:"Activación por el usuario",
+  objetivo:"La persona junta las dos piezas, define ella misma su contraseña y registra su segundo factor. A partir de aquí sólo ella la conoce.",
+  quien:"usuario", quienSub:"Se guarda sólo en forma irreversible: ni el administrador ni el proveedor pueden verla o recuperarla.",
+  controles:[["C5.1","Sólo el usuario define su contraseña: mínimo 15 caracteres, sin reglas de composición, y se rechazan las comunes o filtradas."],["C5.2","El enlace y el código se invalidan al usarse o al vencer."],["C5.3","Segundo factor registrado antes de operar."],["C5.4","Intentos fallidos: bloqueo temporal y registro."]],
+  pasos:[
+   {id:"f1",c:"usu",col:1,tipo:"inicio",t:"Abre el enlace y captura el código"},
+   {id:"f2",c:"sis",col:2,tipo:"decision",t:"¿Enlace vigente y código correcto?",d:{que:"El enlace debe estar sin usar y dentro de las 24 horas, y el código debe coincidir.",control:"C5.2 y C5.4"}},
+   {id:"f3",c:"adm",col:3,tipo:"resultado",t:"Se invalida y se registra; el administrador reemite (vuelve al tramo 4)"},
+   {id:"f4",c:"usu",col:3,tipo:"actividad",t:"Define su contraseña",d:{que:"Mínimo 15 caracteres mientras no haya segundo factor (8 con segundo factor); se permiten frases y espacios; sin obligar mayúsculas, números o símbolos; se rechazan contraseñas comunes o filtradas.",control:"C5.1"}},
+   {id:"f5",c:"usu",col:4,tipo:"actividad",t:"Registra su segundo factor",d:{control:"C5.3"}},
+   {id:"f6",c:"sis",col:5,tipo:"actividad",t:"Invalida enlace y código; guarda la contraseña de forma irreversible",d:{control:"C5.2"}},
+   {id:"f7",c:"sis",col:6,tipo:"registro",t:"Registro «Cuenta activada»"},
+   {id:"p5",c:"pro",col:2,tipo:"sinacceso",t:"no ve ni puede recuperar la contraseña"}
+  ],
+  flechas:[["f1","f2"],["f2","f3","No","v"],["f2","f4","Sí","v"],["f4","f5"],["f5","f6"],["f6","f7"]]
+ },
+ {id:"t6", corto:"Confirmación y cierre", titulo:"Confirmación y cierre",
+  objetivo:"La persona comprueba que ve sólo lo que le corresponde. La solicitud se cierra con evidencia y la persona recibe aviso de que su cuenta quedó activa.",
+  quien:"usuario", quienSub:"Nadie más interviene con la contraseña.",
+  controles:[["C6.1","La persona confirma que ve sólo su perfil y sus cuentas."],["C6.2","Toda novedad de la cuenta se avisa al buzón institucional de la persona."],["C6.3","La solicitud se cierra con evidencia."],["C6.4","La sesión se cierra tras un tiempo sin actividad, sin perder lo guardado, y el usuario se bloquea tras varios intentos fallidos (reglas 3 y 4)."]],
+  pasos:[
+   {id:"g1",c:"usu",col:1,tipo:"inicio",t:"Entra por primera vez"},
+   {id:"g2",c:"usu",col:2,tipo:"decision",t:"¿Ve sólo lo que le corresponde?",d:{control:"C6.1"}},
+   {id:"g3",c:"adm",col:3,tipo:"resultado",t:"Corrige el perfil según el folio; si cambia el alcance, vuelve al tramo 2"},
+   {id:"g4",c:"usu",col:3,tipo:"actividad",t:"Confirma el acceso"},
+   {id:"g5",c:"adm",col:4,tipo:"actividad",t:"Cierra la solicitud",d:{control:"C6.3",evidencia:"Solicitud cerrada con fecha."}},
+   {id:"g6",c:"sis",col:5,tipo:"envio",t:"Avisa a la persona que su cuenta quedó activa",d:{control:"C6.2"}},
+   {id:"g7",c:"usu",col:6,tipo:"resultado",t:"Cuenta en operación"},
+   {id:"p6",c:"pro",col:2,tipo:"sinacceso",t:"no interviene en la confirmación"}
+  ],
+  flechas:[["g1","g2"],["g2","g3","No","v"],["g2","g4","Sí"],["g4","g5"],["g5","g6"],["g6","g7"]]
+ },
+ {id:"t7", corto:"Restablecimiento y cambios", titulo:"Restablecimiento y cambios de perfil",
+  objetivo:"Si la persona olvida su contraseña, ella misma la restablece con un enlace nuevo. El administrador puede iniciar el restablecimiento, pero nunca elegir ni ver la contraseña.",
+  quien:"usuario", quienSub:"El restablecimiento repite la lógica de la activación: sólo el usuario define la contraseña nueva.",
+  controles:[["C7.1","El administrador puede iniciar un restablecimiento; nunca elige ni ve la contraseña."],["C7.2","Restablecer la cuenta de otro administrador requiere aprobación de Dirección."],["C7.3","Todo cambio cierra las sesiones abiertas y se avisa a la persona."],["C7.4","Un cambio de perfil es una solicitud nueva firmada por el jefe del área (tramos 1 y 2)."]],
+  pasos:[
+   {id:"h0",c:"sol",col:1,tipo:"inicio",t:"Cambio de perfil: solicitud nueva por los tramos 1 y 2",d:{control:"C7.4"}},
+   {id:"h8",c:"adm",col:1,tipo:"inicio",t:"El administrador inicia un restablecimiento"},
+   {id:"h6",c:"adm",col:2,tipo:"decision",t:"¿Es cuenta de otro administrador?",d:{control:"C7.2"}},
+   {id:"h7",c:"aut",col:3,tipo:"actividad",t:"Dirección aprueba el restablecimiento"},
+   {id:"h1",c:"usu",col:1,tipo:"inicio",t:"Olvidó su contraseña o la cree comprometida"},
+   {id:"h2",c:"usu",col:2,tipo:"actividad",t:"Lo pide desde la pantalla de ingreso"},
+   {id:"h3",c:"sis",col:3,tipo:"envio",t:"Envía un enlace de un solo uso a su buzón; vence en 24 horas",d:{control:"C7.1"}},
+   {id:"h4",c:"usu",col:4,tipo:"actividad",t:"Define una contraseña nueva"},
+   {id:"h5",c:"sis",col:5,tipo:"actividad",t:"Cierra todas sus sesiones, le avisa y registra",d:{control:"C7.3",evidencia:"Registro «Contraseña restablecida» y aviso al buzón de la persona."}},
+   {id:"p7",c:"pro",col:2,tipo:"sinacceso",t:"no restablece cuentas de la organización"}
+  ],
+  flechas:[["h8","h6"],["h6","h7","Sí","v"],["h6","h3","No"],["h7","h3"],["h1","h2"],["h2","h3","","v"],["h3","h4"],["h4","h5"]]
+ },
+ {id:"t8", corto:"Baja", titulo:"Baja",
+  objetivo:"Cuando la persona sale, cambia de puesto o termina su contrato, el acceso se corta el mismo día. La cuenta se suspende y no se borra, para conservar el historial.",
+  quien:"nadie", quienSub:"La cuenta queda suspendida y sus sesiones dejan de servir.",
+  controles:[["C8.1","Aviso y suspensión el mismo día."],["C8.2","Todas las sesiones abiertas se cortan al suspender."],["C8.3","Las cuentas del proveedor se suspenden solas en su fecha de vencimiento; ninguna queda oculta."]],
+  pasos:[
+   {id:"i1",c:"sol",col:1,tipo:"inicio",t:"Salida, cambio de puesto o fin de contrato"},
+   {id:"i2",c:"sol",col:2,tipo:"actividad",t:"Avisa el mismo día",d:{control:"C8.1"}},
+   {id:"i3",c:"adm",col:3,tipo:"actividad",t:"Suspende la cuenta"},
+   {id:"i4",c:"sis",col:4,tipo:"actividad",t:"Corta de inmediato todas sus sesiones",d:{control:"C8.2"}},
+   {id:"i5",c:"sis",col:5,tipo:"registro",t:"Registro «Cuenta suspendida»"},
+   {id:"i6",c:"usu",col:5,tipo:"resultado",t:"Ya no puede entrar"},
+   {id:"p8",c:"pro",col:2,tipo:"sinacceso",t:"su propia cuenta vence sola en la fecha autorizada"}
+  ],
+  flechas:[["i1","i2"],["i2","i3"],["i3","i4"],["i4","i5"],["i4","i6","","v"]]
+ },
+ {id:"t9", corto:"Revisión trimestral", titulo:"Revisión trimestral",
+  objetivo:"Cada tres meses cada jefe de área confirma que el acceso de su equipo sigue justificado (regla 6). Dirección revisa los perfiles privilegiados y las cuentas del proveedor.",
+  quien:"usuario", quienSub:"La revisión trabaja con la lista de personas y perfiles, nunca con contraseñas.",
+  controles:[["C9.1","Cada trimestre, Sistemas entrega a cada jefe la lista de su equipo: persona, perfil, cuentas, último ingreso y vigencia (regla 6)."],["C9.2","Lo que no se justifica se suspende como en el tramo 8."],["C9.3","Una cuenta sin ingreso en 90 días se suspende sola y se avisa al jefe del área."],["C9.4","Dirección revisa Administrador, Sistemas y las cuentas del proveedor, que aparecen en la lista como cualquier otra."]],
+  pasos:[
+   {id:"k8",c:"sis",col:1,tipo:"actividad",t:"Sin ingreso en 90 días: suspensión automática y aviso al jefe",d:{control:"C9.3"}},
+   {id:"k9",c:"aut",col:1,tipo:"actividad",t:"Revisa perfiles privilegiados y cuentas del proveedor",d:{control:"C9.4"}},
+   {id:"k1",c:"adm",col:1,tipo:"inicio",t:"Cada trimestre"},
+   {id:"k2",c:"adm",col:2,tipo:"actividad",t:"Prepara la lista de cada equipo",d:{control:"C9.1"}},
+   {id:"k3",c:"sol",col:3,tipo:"decision",t:"¿Sigue justificado?",d:{que:"El jefe revisa, persona por persona, si el perfil y las cuentas siguen haciendo falta.",control:"C9.1"}},
+   {id:"k6",c:"sol",col:4,tipo:"actividad",t:"Confirma por escrito los accesos vigentes"},
+   {id:"k5",c:"adm",col:4,tipo:"actividad",t:"Suspende los no justificados (como en el tramo 8)",d:{control:"C9.2"}},
+   {id:"k4",c:"sis",col:5,tipo:"registro",t:"Registro «Acceso revisado» o «Cuenta suspendida»"},
+   {id:"p9",c:"pro",col:2,tipo:"sinacceso",t:"sus cuentas las revisa Dirección"}
+  ],
+  flechas:[["k1","k2"],["k2","k3"],["k3","k6","Sí"],["k3","k5","No","v"],["k6","k4"],["k5","k4"]]
+ }
+];
+
+/* ===== Construcción ===== */
+const main=document.getElementById("main"), idx=document.getElementById("idx");
+const TIPO_NOMBRE={inicio:"Inicio o entrada",actividad:"Actividad",envio:"Envío por un canal",decision:"Decisión",registro:"Registro del evento",resultado:"Resultado o salida",sinacceso:"Sin acceso a credenciales"};
+const carrilDe=id=>CARRILES.find(c=>c.id===id);
+
+function introHTML(){
+  return `<div class="tramo-head"><div><div class="num">Antes de empezar</div><h2>Qué se corrige</h2>
+  <p class="obj">Este flujo describe el deber ser para dar de alta y entregar usuarios. Cada pantalla es un tramo de control: muestra quién hace qué, qué controles aplican y quién conoce la contraseña en ese momento. Pulse cualquier caja para ver su detalle.</p></div></div>
+  <div class="compare">
+   <div class="col hoy"><h3>Prácticas que se evitan</h3><ol>
+    <li>Quien da de alta ve o elige la contraseña inicial del usuario.</li>
+    <li>Las contraseñas se mandan por mensajería instantánea o en listas.</li>
+    <li>La contraseña temporal no caduca.</li>
+    <li>Un tercero da de alta a las personas de la organización y conoce sus contraseñas.</li>
+    <li>Hay cuentas privilegiadas que no aparecen en la lista de usuarios.</li>
+    <li>Las bajas se aplican tarde y no hay revisión periódica.</li>
+    <li>Cerrar sesión no invalida la sesión en el servidor.</li>
+   </ol></div>
+   <div class="col debe"><h3>Deber ser</h3><ol>
+    <li>Todo acceso nace de una solicitud con folio firmada por el jefe del área; los perfiles privilegiados, además, con aprobación de Dirección.</li>
+    <li>La cuenta nace sin contraseña; nadie la elige ni la ve, salvo la persona.</li>
+    <li>La activación llega en dos piezas por dos canales; ninguna sirve sola.</li>
+    <li>El proveedor no da de alta, no entrega y no conoce credenciales de la organización.</li>
+    <li>Las cuentas del proveedor son visibles, nominales y vencen solas.</li>
+    <li>Cada paso queda registrado con autor, hora y folio.</li>
+    <li>Las bajas cortan las sesiones el mismo día y los accesos se revisan cada trimestre.</li>
+   </ol></div>
+  </div>
+  <div class="key" style="background:#eef7ee;border-color:#a5d6a7"><b>Alineado con la matriz de permisos y reglas del área usuaria:</b> regla 1, una cuenta por persona (tramo 3) · regla 2, la contraseña inicial no la conoce nadie y la define el usuario (tramos 4 y 5) · regla 3, cierre por inactividad (tramo 6) · regla 4, bloqueo por intentos fallidos (tramos 5 y 6) · regla 5, altas, bajas y cambios con solicitud autorizada por el jefe del área (tramos 1, 7 y 8) · regla 6, revisión cada tres meses (tramo 9) · regla 7, el cedente sólo ve sus cuentas (cuentas que revisa, tramo 1) · regla 8, quien prepara no aprueba (matriz de permisos) · regla 9, todo queda en bitácora (cada tramo).</div>
+  <div class="key"><b>La regla central:</b> en ningún tramo el proveedor ni el administrador conocen la contraseña de una persona. Desde la activación, sólo el usuario la conoce; antes no existe.</div>
+  <div class="legend" aria-label="Simbología">
+   <span><i style="background:var(--ini-bg);border-color:var(--ini-bd);border-radius:8px"></i>Inicio o entrada</span>
+   <span><i style="background:var(--act-bg);border-color:var(--act-bd)"></i>Actividad</span>
+   <span><i style="background:var(--env-bg);border-color:var(--env-bd)"></i>Envío por un canal</span>
+   <span><i style="background:var(--dec-bg);border-color:var(--dec-bd);transform:rotate(45deg) scale(.7)"></i>Decisión</span>
+   <span><i style="background:var(--reg-bg);border-color:var(--reg-bd);border-radius:50%/5px"></i>Registro del evento</span>
+   <span><i style="background:var(--ok-bg);border-color:var(--ok-bd);border-radius:8px"></i>Resultado o salida</span>
+   <span><i style="background:var(--off-bg);border-color:var(--off-bd);border-style:dashed"></i>Sin acceso a credenciales</span>
+   <span>Las líneas sólidas llevan al paso siguiente; «Sí» y «No» salen de las decisiones.</span>
+  </div>
+  <p class="help">Navegación: rueda del ratón, flechas ↑ ↓ del teclado, botones «Anterior» y «Siguiente», o el índice de la izquierda.</p>`;
+}
+
+function tramoHTML(t,i){
+  const maxCol=Math.max(...t.pasos.map(p=>p.col));
+  const q=QUIEN[t.quien];
+  let h=`<div class="tramo-head"><div><div class="num">Tramo ${i} de ${TRAMOS.length-1}</div><h2>${t.titulo}</h2><p class="obj">${t.objetivo}</p></div>
+   <div class="who"><div class="lbl">¿Quién conoce la contraseña?</div><div class="val"><span class="dot" style="background:${q.c}"></span>${q.t}</div><div class="sub">${t.quienSub}</div></div></div>
+   <div class="controls">${t.controles.map(c=>`<div class="ctl"><b>${c[0]}</b>${c[1]}</div>`).join("")}</div>
+   <div class="lanes-wrap"><div class="lanes" data-t="${t.id}" style="grid-template-columns:var(--lane-w) repeat(${maxCol},var(--col-w));grid-template-rows:repeat(${CARRILES.length},minmax(104px,auto))">`;
+  CARRILES.forEach((c,r)=>{
+    const has=t.pasos.some(p=>p.c===c.id);
+    h+=`<div class="lane-label${c.prov?" prov":""}" style="grid-row:${r+1}">${c.nombre}<small>${c.sub}</small></div>`;
+    h+=`<div class="lane-bg${c.prov?" prov":""}" style="grid-row:${r+1};grid-column:2 / span ${maxCol}"></div>`;
+    if(!has) h+=`<div class="empty-note" style="grid-row:${r+1};grid-column:2 / span ${maxCol}">No interviene en este tramo</div>`;
+  });
+  t.pasos.forEach(p=>{
+    const r=CARRILES.findIndex(c=>c.id===p.c)+1;
+    const txt=p.tipo==="decision"?`<span>${p.t}</span>`:p.t;
+    h+=`<div class="node ${p.tipo}" id="${t.id}-${p.id}" data-t="${t.id}" data-p="${p.id}" tabindex="0" role="button" aria-label="${TIPO_NOMBRE[p.tipo]}: ${p.tipo==="sinacceso"?"Sin acceso, ":""}${p.t}" style="grid-row:${r};grid-column:${p.col+1}">${txt}</div>`;
+  });
+  h+=`<svg class="arrows" aria-hidden="true"></svg></div></div>
+   <div class="pager">${i>0?`<button data-go="${i-1}">← ${TRAMOS[i-1].corto}</button>`:""}${i<TRAMOS.length-1?`<button data-go="${i+1}">${TRAMOS[i+1].corto} →</button>`:""}</div>`;
+  return h;
+}
+
+TRAMOS.forEach((t,i)=>{
+  const s=document.createElement("section"); s.className="tramo"; s.id=t.id; s.setAttribute("aria-label",t.titulo||t.corto);
+  s.innerHTML=t.intro?introHTML()+`<div class="pager"><button data-go="1">${TRAMOS[1].corto} →</button></div>`:tramoHTML(t,i);
+  main.appendChild(s);
+  const li=document.createElement("li");
+  li.innerHTML=`<a href="#${t.id}" data-i="${i}"><span class="n">${i===0?"·":i}</span><span>${t.corto}</span></a>`;
+  idx.appendChild(li);
+});
+
+/* ===== Flechas ===== */
+function rel(el,host){const a=el.getBoundingClientRect(),b=host.getBoundingClientRect();return {l:a.left-b.left,r:a.right-b.left,t:a.top-b.top,b:a.bottom-b.top,cx:(a.left+a.right)/2-b.left,cy:(a.top+a.bottom)/2-b.top};}
+function colGapX(col){ // x del límite izquierdo de la columna col (espacio entre cajas)
+  const cs=getComputedStyle(document.documentElement);
+  return parseFloat(cs.getPropertyValue("--lane-w"))+(col-1)*parseFloat(cs.getPropertyValue("--col-w"));
+}
+function drawAll(){
+  document.querySelectorAll(".lanes").forEach(host=>{
+    const t=TRAMOS.find(x=>x.id===host.dataset.t); const svg=host.querySelector("svg");
+    svg.setAttribute("width",host.scrollWidth); svg.setAttribute("height",host.scrollHeight);
+    let out=`<defs><marker id="ar-${t.id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3b3f5c"/></marker></defs>`;
+    t.flechas.forEach(([a,b,lab,ruta])=>{
+      const A=document.getElementById(`${t.id}-${a}`),B=document.getElementById(`${t.id}-${b}`); if(!A||!B) return;
+      const pa=t.pasos.find(p=>p.id===a), pb=t.pasos.find(p=>p.id===b);
+      const ra=rel(A,host), rb=rel(B,host); let d, lx, ly;
+      if(pa.c===pb.c){ d=`M${ra.r},${ra.cy} L${rb.l-2},${rb.cy}`; lx=(ra.r+rb.l)/2; ly=ra.cy-8; }
+      else if(pa.col===pb.col){ const down=rb.t>ra.b; const y1=down?ra.b:ra.t, y2=down?rb.t-2:rb.b+2; d=`M${ra.cx},${y1} L${rb.cx},${y2}`; lx=ra.cx+14; ly=(y1+y2)/2; }
+      else if(ruta==="v"){ const down=rb.cy>ra.cy; const y1=down?ra.b:ra.t; d=`M${ra.cx},${y1} L${ra.cx},${rb.cy} L${rb.l-2},${rb.cy}`; lx=ra.cx+((lab||"").length*7+10)/2+3; ly=(y1+rb.cy)/2; }
+      else { const x=Math.min(colGapX(pb.col), rb.l-10); d=`M${ra.r},${ra.cy} L${x},${ra.cy} L${x},${rb.cy} L${rb.l-2},${rb.cy}`; lx=x+((lab||"").length*7+10)/2+3; ly=(ra.cy+rb.cy)/2; }
+      out+=`<path d="${d}" marker-end="url(#ar-${t.id})"/>`;
+      if(lab){ const w=lab.length*7+10; out+=`<rect class="lb" x="${lx-w/2}" y="${ly-10}" width="${w}" height="15" rx="3"/><text x="${lx}" y="${ly+1}" text-anchor="middle">${lab}</text>`; }
+    });
+    svg.innerHTML=out;
+  });
+}
+
+/* ===== Detalle ===== */
+const det=document.getElementById("det"), detBody=document.getElementById("detBody");
+function openDet(tid,pid){
+  const t=TRAMOS.find(x=>x.id===tid), p=t.pasos.find(x=>x.id===pid), c=carrilDe(p.c), d=p.d||{};
+  const ctls=(d.control||"").match(/C\d+\.\d+/g)||[];
+  const ctlTxt=ctls.map(k=>{const f=t.controles.find(x=>x[0]===k);return f?`<b>${k}</b> ${f[1]}`:k}).join("<br>");
+  detBody.innerHTML=`<h3>${p.tipo==="sinacceso"?"Sin acceso: ":""}${p.t}</h3><div class="meta">${TIPO_NOMBRE[p.tipo]} · ${c.nombre} · ${t.titulo}</div><dl>
+   ${d.que?`<dt>Qué ocurre</dt><dd>${d.que}</dd>`:""}
+   ${ctlTxt?`<dt>Control que cumple</dt><dd>${ctlTxt}</dd>`:""}
+   ${d.evidencia?`<dt>Evidencia que deja</dt><dd>${d.evidencia}</dd>`:""}
+   <dt>Quién conoce la contraseña en este tramo</dt><dd>${QUIEN[t.quien].t}. ${t.quienSub}</dd></dl>`;
+  det.classList.add("open"); document.getElementById("detClose").focus();
+}
+document.addEventListener("click",e=>{
+  const n=e.target.closest(".node"); if(n){openDet(n.dataset.t,n.dataset.p);return;}
+  const g=e.target.closest("[data-go]"); if(g){goTo(+g.dataset.go);return;}
+  const a=e.target.closest("nav.idx a"); if(a){e.preventDefault();goTo(+a.dataset.i);}
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){det.classList.remove("open");return;}
+  const n=e.target.closest&&e.target.closest(".node");
+  if(n&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openDet(n.dataset.t,n.dataset.p);return;}
+  if(["ArrowDown","PageDown"].includes(e.key)){e.preventDefault();goTo(cur+1);}
+  if(["ArrowUp","PageUp"].includes(e.key)){e.preventDefault();goTo(cur-1);}
+});
+document.getElementById("detClose").onclick=()=>det.classList.remove("open");
+
+/* ===== Navegación por tramos ===== */
+let cur=0; const secs=[...document.querySelectorAll("section.tramo")], links=[...idx.querySelectorAll("a")];
+function goTo(i){ i=Math.max(0,Math.min(secs.length-1,i)); secs[i].scrollIntoView({behavior:"smooth",block:"start"}); }
+function mark(i){ cur=i; links.forEach((l,k)=>l.classList.toggle("on",k===i)); document.getElementById("progress").style.width=(i/(secs.length-1)*100)+"%"; history.replaceState(null,"","#"+secs[i].id); }
+const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting) mark(secs.indexOf(en.target));});},{root:main,threshold:0.45});
+secs.forEach(s=>io.observe(s));
+document.getElementById("prevBtn").onclick=()=>goTo(cur-1);
+document.getElementById("nextBtn").onclick=()=>goTo(cur+1);
+window.addEventListener("resize",drawAll);
+window.addEventListener("load",()=>{drawAll(); const h=location.hash.slice(1); const k=secs.findIndex(s=>s.id===h); if(k>0) secs[k].scrollIntoView();});
+drawAll();
+</script>
+</body>
+</html>
