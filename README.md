@@ -4,7 +4,7 @@ Diagrama interactivo por componentes (carriles) y tramos de control para dar de 
 
 - `index.html`: el diagrama. Se abre en cualquier navegador; no necesita internet ni instalar nada.
 - `GUION.md`: guion para presentarlo.
-- `presentacion.html`: presentación de 12 diapositivas con las normas que se aplican (ISO/IEC 27001, OWASP ASVS, NIST SP 800-63, guías de OWASP, Microsoft y el manual de auditoría), con sus logotipos y portadas.
+- `presentacion.html`: presentación de 27 diapositivas con la identidad de ERA, un diagrama por tramo y con las normas que se aplican (ISO/IEC 27001, OWASP ASVS, NIST SP 800-63, guías de OWASP, Microsoft y el manual de auditoría), con sus logotipos y portadas.
 - `assets/` y `ASSETS.md`: imágenes de las normas y sus créditos.
 
 ## Cómo modificarlo

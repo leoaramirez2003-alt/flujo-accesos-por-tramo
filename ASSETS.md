@@ -4,6 +4,8 @@ Las imágenes de la carpeta `assets/` se usan sólo para identificar cada norma 
 
 | Archivo | Qué es | Origen | Licencia o marca |
 | --- | --- | --- | --- |
+| `assets/logo_era_blanco.png` | Logotipo de ERA (versión en blanco) | Recursos de marca de ERA | Propiedad de ERA; uso institucional |
+| `assets/tramos/tramo_1.png` a `tramo_9.png` | Diagramas de cada tramo | Capturas del flujo interactivo de este repositorio (`index.html`) | Mismo uso que el repositorio |
 | `assets/logo_iso.png` | Logotipo de ISO | [Wikimedia Commons, ISO Logo (Red square)](https://commons.wikimedia.org/wiki/File:ISO_Logo_(Red_square).svg) | Dominio público en Commons; marca registrada de la Organización Internacional de Normalización |
 | `assets/logo_owasp.png` | Logotipo de OWASP | [Wikimedia Commons, OWASP black logo](https://commons.wikimedia.org/wiki/File:OWASP_black_logo.svg) | CC BY-SA 4.0, autor OWASP Foundation; marca registrada |
 | `assets/logo_nist.png` | Logotipo de NIST | [Wikimedia Commons, NIST logo](https://commons.wikimedia.org/wiki/File:NIST_logo.svg) | Dominio público; insignia del gobierno de Estados Unidos |

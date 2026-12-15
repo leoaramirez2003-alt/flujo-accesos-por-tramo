@@ -3,282 +3,626 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Alta y entrega de usuarios por tramos de control · presentación</title>
+<title>ERA · Alta y entrega de usuarios por tramos de control</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root{--navy:#140D56;--navy2:#2a1f7a;--ink:#1e1b4b;--muted:#5b5f7a;--amber:#FFC107;--green:#2E7D32;--soft:#f4f5fb;--line:#d9dcec;--purple:#7B1FA2;--orange:#E65100}
+  :root{
+    --marino:#0B2545; --marino2:#13315A; --violeta:#6855FF; --violeta2:#5442E6; --violetaSuave:#EEECFF;
+    --ambar:#E09B12; --ambarSuave:#FDF3DF; --turquesa:#0E9F9A; --turquesaSuave:#E2F5F4; --gris:#7A8599; --peligro:#C50F1F;
+    --tinta:#1B1F27; --suave:#F5F6FA; --linea:#E1E4EC;
+  }
   *{box-sizing:border-box}
-  html,body{margin:0;height:100%;font-family:"Segoe UI",Arial,sans-serif;color:var(--ink);background:#e9ebf5}
-  main{height:100vh;overflow-y:auto;scroll-snap-type:y mandatory}
-  section.s{height:100vh;scroll-snap-align:start;display:flex;align-items:center;justify-content:center;padding:28px}
-  .lam{width:min(1200px,96vw);height:min(675px,88vh);background:#fff;border-radius:16px;box-shadow:0 8px 30px rgba(20,13,86,.15);position:relative;overflow:hidden;display:flex;flex-direction:column}
-  .lam header{background:var(--navy);color:#fff;padding:18px 34px 16px;display:flex;align-items:baseline;gap:16px}
-  .lam header .k{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);font-weight:700}
-  .lam header h2{margin:0;font-size:27px;font-weight:600}
-  .lam .cont{padding:24px 34px;flex:1;overflow:auto}
-  .lam footer{position:absolute;bottom:10px;right:20px;font-size:11px;color:var(--muted)}
-  .portada{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 100%);color:#fff;justify-content:center;padding:60px}
-  .portada h1{font-size:44px;margin:0 0 14px;line-height:1.15}
-  .portada p{font-size:19px;max-width:820px;line-height:1.5;color:#dcdaf5}
-  .portada .barra{width:90px;height:6px;background:var(--amber);border-radius:3px;margin-bottom:24px}
-  .portada .logos{display:flex;gap:26px;align-items:center;margin-top:40px;background:#fff;border-radius:12px;padding:14px 24px;width:max-content}
-  .portada .logos img{height:46px}
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
-  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-  .card{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
-  .card h3{margin:0 0 6px;font-size:16px;color:var(--navy)}
-  .card p{margin:0;font-size:14px;line-height:1.45}
-  ol.l,ul.l{margin:0;padding-left:22px;font-size:16px;line-height:1.55}
-  ol.l li,ul.l li{margin-bottom:6px}
-  .mal li::marker{color:#B71C1C}
-  .key{background:#fff8e1;border:1px solid #f0d78c;border-radius:12px;padding:14px 18px;font-size:17px;line-height:1.45;margin-top:16px}
-  table{border-collapse:collapse;width:100%;font-size:14px}
-  th{background:var(--navy);color:#fff;text-align:left;padding:8px 10px;font-weight:600}
-  td{border-bottom:1px solid var(--line);padding:8px 10px;vertical-align:top}
-  tr:nth-child(even) td{background:var(--soft)}
-  .norma{display:grid;grid-template-columns:230px 1fr;gap:28px;align-items:start}
-  .norma .img{display:flex;flex-direction:column;align-items:center;gap:10px}
-  .norma .img img{max-width:210px;max-height:300px;border:1px solid var(--line);border-radius:6px;background:#fff;padding:6px}
-  .norma .img .cred{font-size:10.5px;color:var(--muted);text-align:center}
-  .req{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-  .req div{background:var(--soft);border-left:4px solid var(--navy);border-radius:6px;padding:8px 12px;font-size:13.5px;line-height:1.4}
-  .req b{color:var(--navy)}
-  .nota{font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.4}
-  .tramos{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-  .tramo{border-radius:12px;padding:12px 14px;border:1px solid var(--line);background:#fff;position:relative}
-  .tramo .n{position:absolute;top:10px;right:12px;font-weight:800;color:#c9cbe0;font-size:22px}
-  .tramo h3{margin:0 0 4px;font-size:15px;color:var(--navy)}
-  .tramo p{margin:0;font-size:13px;line-height:1.4}
-  .tramo .q{margin-top:8px;font-size:12px;font-weight:700}
-  .q.nadie{color:#757575}.q.usuario{color:var(--green)}
-  .canales{display:grid;grid-template-columns:1fr 60px 1fr 60px 1fr;align-items:center;gap:6px;margin-top:8px}
-  .caja{border-radius:12px;padding:16px;text-align:center;font-size:15px;line-height:1.35}
-  .c1{background:#F3E5F5;border:2px solid var(--purple);color:#4A148C}
-  .c2{background:#E8F5E9;border:2px solid var(--green);color:#1B5E20}
-  .c3{background:#E0E0E0;border:2px dashed #616161;color:#212121}
-  .flecha{text-align:center;font-size:30px;color:var(--navy)}
-  .mat td,.mat th{text-align:center;font-size:13px}.mat td:first-child,.mat th:first-child{text-align:left}
-  .si{color:var(--green);font-weight:800}
-  nav.ctl{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;background:var(--navy);color:#fff;border-radius:999px;padding:6px 10px;font-size:13px;z-index:9}
-  nav.ctl button{background:transparent;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:999px;padding:4px 12px;cursor:pointer;font:inherit}
-  a{color:#3730a3}
-  @media print{nav.ctl{display:none}main{height:auto;overflow:visible}section.s{height:auto;page-break-after:always;padding:0}.lam{box-shadow:none;height:auto;min-height:640px}}
+  html,body{margin:0;height:100%;background:#0a1a33;font-family:Poppins,"Segoe UI",Arial,sans-serif;color:var(--tinta);overflow:hidden}
+  #escenario{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+  .slide{position:absolute;width:1280px;height:720px;background:#fff;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .35s ease;transform-origin:center}
+  .slide.on{opacity:1;pointer-events:auto}
+  /* Encabezado institucional */
+  .top{height:92px;background:var(--marino);display:flex;align-items:center;padding:0 48px;gap:22px;position:relative}
+  .top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(90deg,var(--violeta) 0 55%,var(--ambar) 55% 75%,var(--turquesa) 75%)}
+  .top .k{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:#B3AAFF;font-weight:600;white-space:nowrap}
+  .top h2{margin:0;color:#fff;font-size:30px;font-weight:600;line-height:1.1}
+  .top img{height:30px;margin-left:auto}
+  .body{padding:30px 48px 0;height:calc(720px - 92px - 42px);overflow:hidden}
+  .pie{position:absolute;left:0;right:0;bottom:0;height:42px;display:flex;align-items:center;padding:0 48px;font-size:11.5px;color:var(--gris);border-top:1px solid var(--linea)}
+  .pie .n{margin-left:auto;font-weight:600;color:var(--marino)}
+  /* Portada y separadores */
+  .hero{background:radial-gradient(1200px 600px at 85% 20%,#1d3f72 0%,var(--marino) 55%);color:#fff}
+  .hero .logo{position:absolute;top:56px;left:72px;height:52px}
+  .hero .tit{position:absolute;left:72px;top:190px;width:820px}
+  .hero .tit .kick{font-size:15px;letter-spacing:.2em;text-transform:uppercase;color:var(--ambar);font-weight:600}
+  .hero .tit h1{font-size:56px;line-height:1.08;margin:14px 0 18px;font-weight:700}
+  .hero .tit p{font-size:19px;line-height:1.55;color:#cfd8ea;margin:0;font-weight:300}
+  .hero .rayo{position:absolute;right:-60px;top:80px;width:520px;height:560px;opacity:.14;background:var(--violeta);clip-path:polygon(55% 0,20% 52%,45% 52%,25% 100%,82% 40%,55% 40%,75% 0)}
+  .hero .normas{position:absolute;left:72px;bottom:60px;display:flex;gap:28px;align-items:center;background:#fff;border-radius:14px;padding:14px 26px}
+  .hero .normas img{height:44px}
+  .hero .normas span{color:var(--marino);font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;border-left:1px solid var(--linea);padding-left:22px}
+  .sep{background:var(--marino);color:#fff}
+  .sep .num{position:absolute;left:72px;top:150px;font-size:150px;font-weight:700;color:var(--violeta);line-height:1}
+  .sep h2{position:absolute;left:72px;top:330px;font-size:46px;margin:0;font-weight:600}
+  .sep p{position:absolute;left:72px;top:410px;width:760px;font-size:19px;color:#cfd8ea;line-height:1.5;font-weight:300}
+  .sep img{position:absolute;right:72px;top:56px;height:34px}
+  /* Componentes comunes */
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+  .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .card{background:var(--suave);border-radius:14px;padding:18px 20px;border:1px solid var(--linea)}
+  .card h3{margin:0 0 8px;font-size:17px;color:var(--marino);font-weight:600}
+  .card p{margin:0;font-size:14px;line-height:1.5}
+  .lista{margin:0;padding:0;list-style:none}
+  .lista li{position:relative;padding:9px 0 9px 46px;font-size:16px;line-height:1.4;border-bottom:1px solid var(--linea)}
+  .lista li b.c{position:absolute;left:0;top:8px;width:34px;height:26px;border-radius:7px;background:var(--violetaSuave);color:var(--violeta2);font-size:12px;display:flex;align-items:center;justify-content:center}
+  .lista.x li b.c{background:#FDE7E9;color:var(--peligro)}
+  .big{font-size:26px;line-height:1.35;color:var(--marino);font-weight:600}
+  .acento{color:var(--violeta)}
+  .nota{font-size:11.5px;color:var(--gris);line-height:1.45}
+  table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px}
+  th{background:var(--marino);color:#fff;text-align:left;padding:9px 12px;font-weight:500}
+  th:first-child{border-radius:10px 0 0 0}th:last-child{border-radius:0 10px 0 0}
+  td{padding:8px 12px;border-bottom:1px solid var(--linea);vertical-align:top}
+  tr:nth-child(even) td{background:var(--suave)}
+  .chip{display:inline-block;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px;margin:2px 4px 2px 0;white-space:nowrap}
+  .iso{background:#FDE7E9;color:#B0101E}.owasp{background:#ECEEF2;color:#1B1F27}.nist{background:#E3ECFA;color:#0B3D91}
+  .ms{background:var(--turquesaSuave);color:#0B6E6A}.man{background:var(--ambarSuave);color:#8A5B00}.area{background:var(--violetaSuave);color:var(--violeta2)}
+  /* Diapositiva de tramo */
+  .tramo .body{display:grid;grid-template-columns:770px 1fr;gap:26px;padding-top:22px}
+  .tramo .diag{background:#fff;border:1px solid var(--linea);border-radius:14px;padding:10px;height:546px;display:flex;align-items:center;justify-content:center;cursor:zoom-in}
+  .tramo .diag img{max-width:100%;max-height:100%;display:block}
+  .tramo .lado{display:flex;flex-direction:column;gap:12px;height:546px}
+  .quien{border-radius:14px;padding:12px 16px;display:flex;align-items:center;gap:12px}
+  .quien .d{width:14px;height:14px;border-radius:50%}
+  .quien .t{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;opacity:.8}
+  .quien .v{font-size:17px;font-weight:600}
+  .q-nadie{background:#EEF0F4;color:#3C4454}.q-nadie .d{background:#9AA2B1}
+  .q-usu{background:#E3F4EA;color:#14532D}.q-usu .d{background:#1E8E4E}
+  .obj{font-size:14px;line-height:1.5;color:#2F3542}
+  .ctl{font-size:13px;line-height:1.4;padding:7px 10px 7px 12px;border-left:3px solid var(--violeta);background:var(--suave);border-radius:0 8px 8px 0;margin-bottom:6px}
+  .ctl b{color:var(--violeta2)}
+  .sub{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gris);font-weight:600;margin-bottom:6px}
+  /* Línea de quién conoce la contraseña */
+  .linea9{display:grid;grid-template-columns:repeat(9,1fr);gap:8px;margin-top:22px}
+  .linea9 div{border-radius:12px;padding:14px 10px;text-align:center;font-size:13px;line-height:1.3;font-weight:500}
+  .linea9 .n{display:block;font-size:24px;font-weight:700;margin-bottom:4px}
+  .l-n{background:#EEF0F4;color:#3C4454}.l-u{background:#E3F4EA;color:#14532D}.l-s{background:var(--ambarSuave);color:#8A5B00}
+  /* Carriles */
+  .carriles{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:start;align-content:start}
+  .carril{border-radius:14px;padding:16px 18px;border:1px solid var(--linea);background:#fff;position:relative;overflow:hidden}
+  .carril::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--violeta)}
+  .carril h3{margin:0 0 4px;font-size:17px;color:var(--marino)}
+  .carril .r{font-size:13.5px;line-height:1.45}
+  .carril .nunca{font-size:12.5px;color:var(--peligro);margin-top:8px;font-weight:500}
+  .carril .tr{margin-top:12px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--gris);font-weight:600}
+  .carril .tr span{display:inline-block;width:24px;height:24px;border-radius:50%;background:var(--violetaSuave);color:var(--violeta2);text-align:center;line-height:24px;font-size:12px;margin:6px 4px 0 0;letter-spacing:0}
+  .carril.prov{background:repeating-linear-gradient(135deg,#fafafa 0 10px,#f0f1f4 10px 20px)}
+  .carril.prov::before{background:#9AA2B1}
+  /* Normas */
+  .norma{display:grid;grid-template-columns:250px 1fr;gap:34px}
+  .norma .im{display:flex;flex-direction:column;align-items:center;gap:10px}
+  .norma .im img{max-width:240px;max-height:330px;border-radius:8px;border:1px solid var(--linea);background:#fff;padding:8px;box-shadow:0 10px 24px rgba(11,37,69,.12)}
+  .norma .im .cred{font-size:10.5px;color:var(--gris);text-align:center}
+  .req{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .req div{background:var(--suave);border-radius:10px;padding:10px 14px;font-size:13.5px;line-height:1.42;border-top:3px solid var(--violeta)}
+  .req b{color:var(--marino)}
+  .canales{display:grid;grid-template-columns:1fr 44px 1fr 44px 1fr;align-items:stretch;gap:10px;margin-top:6px}
+  .caja{border-radius:16px;padding:20px;font-size:15.5px;line-height:1.45;display:flex;flex-direction:column;justify-content:center}
+  .caja b{font-size:17px;margin-bottom:6px}
+  .c-env{background:var(--violetaSuave);border:2px solid var(--violeta);color:#2B2280}
+  .c-usu{background:#E3F4EA;border:2px solid #1E8E4E;color:#14532D}
+  .op{display:flex;align-items:center;justify-content:center;font-size:34px;color:var(--marino);font-weight:700}
+  .mat td,.mat th{font-size:12.5px;padding:7px 9px}
+  /* Controles de navegación */
+  #nav{transition:opacity .4s;position:fixed;bottom:16px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:rgba(11,37,69,.92);color:#fff;border-radius:999px;padding:6px 12px;font-size:13px;z-index:20;font-family:Poppins,sans-serif}
+  #nav button{background:transparent;border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:999px;padding:4px 14px;cursor:pointer;font:inherit}
+  #nav button:hover{background:rgba(255,255,255,.12)}
+  #nav.oculto{opacity:0}
+  .pilares{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:26px}
+  .pilar{border-radius:14px;padding:16px 18px;color:#fff}
+  .pilar h3{margin:0 0 6px;font-size:17px}
+  .pilar p{margin:0;font-size:14px;line-height:1.45;color:rgba(255,255,255,.88)}
+  .aplica{margin-top:16px;background:var(--marino);color:#fff;border-radius:12px;padding:12px 16px;font-size:13.5px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .aplica b{color:var(--ambar);font-weight:600;margin-right:4px}
+  .aplica span{background:rgba(255,255,255,.12);border-radius:999px;padding:3px 10px;font-size:12.5px}
+  #barra{position:fixed;top:0;left:0;height:4px;background:var(--ambar);z-index:20;transition:width .3s}
+  #zoom{position:fixed;inset:0;background:rgba(5,14,30,.92);display:none;align-items:center;justify-content:center;z-index:30;cursor:zoom-out}
+  #zoom img{max-width:96vw;max-height:94vh;background:#fff;border-radius:10px;padding:10px}
+  a{color:var(--violeta2)}
+  @media print{
+    html,body{overflow:visible;background:#fff}#escenario{position:static;display:block}
+    .slide{position:relative;opacity:1;transform:none!important;page-break-after:always;margin:0 auto}
+    #nav,#barra{display:none}
+    @page{size:1280px 720px;margin:0}
+  }
 </style>
 </head>
 <body>
-<main id="m">
+<div id="barra"></div>
+<div id="escenario">
 
-<section class="s"><div class="lam portada">
-  <div class="barra"></div>
-  <h1>Alta y entrega de usuarios<br>por tramos de control</h1>
-  <p>Cómo pedir, autorizar, entregar, restablecer, quitar y revisar un acceso sin que nadie, salvo el usuario, conozca su contraseña. Basado en las normas internacionales de seguridad y auditoría.</p>
-  <div class="logos"><img src="assets/logo_iso.png" alt="ISO"><img src="assets/logo_owasp.png" alt="OWASP"><img src="assets/logo_nist.png" alt="NIST"></div>
-  <footer style="color:#bdb8ea">Use las flechas ↑ ↓ o los botones de abajo · Versión de referencia, sin datos de ninguna organización</footer>
-</div></section>
+<!-- 1 Portada -->
+<section class="slide hero">
+  <img class="logo" src="assets/logo_era_blanco.png" alt="ERA">
+  <div class="rayo"></div>
+  <div class="tit">
+    <div class="kick">Gestión de identidades y accesos</div>
+    <h1>Alta y entrega de usuarios por tramos de control</h1>
+    <p>Cómo pedir, autorizar, entregar, restablecer, quitar y revisar un acceso sin que nadie, salvo el usuario, conozca su contraseña.</p>
+  </div>
+  <div class="normas"><img src="assets/logo_iso.png" alt="ISO"><img src="assets/logo_owasp.png" alt="OWASP"><img src="assets/logo_nist.png" alt="NIST"><span>Basado en normas<br>internacionales</span></div>
+</section>
 
-<section class="s"><div class="lam">
-  <header><span class="k">Por qué</span><h2>Prácticas que se evitan</h2></header>
-  <div class="cont grid2">
-    <ol class="l mal">
-      <li>Quien da de alta ve o elige la contraseña inicial.</li>
-      <li>Las contraseñas viajan por mensajería instantánea o en listas.</li>
-      <li>La contraseña temporal no caduca.</li>
-      <li>Un tercero da de alta a las personas y conoce sus contraseñas.</li>
-      <li>Hay cuentas privilegiadas que nadie ve en la lista.</li>
-      <li>Las bajas llegan tarde y no hay revisión periódica.</li>
-      <li>Cerrar sesión no invalida la sesión en el servidor.</li>
+<!-- 2 Agenda -->
+<section class="slide">
+  <div class="top"><span class="k">Contenido</span><h2>Agenda</h2><img src="assets/logo_era_blanco.png" alt="ERA"></div>
+  <div class="body g2">
+    <ol class="lista" style="counter-reset:a">
+      <li><b class="c">01</b>Por qué cambiar la entrega de usuarios</li>
+      <li><b class="c">02</b>La regla central y quién conoce la contraseña</li>
+      <li><b class="c">03</b>Los seis componentes del proceso</li>
+      <li><b class="c">04</b>Los nueve tramos de control, uno por uno</li>
+      <li><b class="c">05</b>Reglas de la credencial</li>
     </ol>
-    <div>
-      <div class="card"><h3>El riesgo</h3><p>Si alguien más conoce la contraseña, ya no se puede saber quién hizo qué. Se pierde la evidencia de cada movimiento, que es lo que exige una auditoría.</p></div>
-      <div class="key"><b>Regla central:</b> en ningún tramo un tercero ni quien da de alta conocen la contraseña de una persona. Antes de la activación no existe; después, sólo la conoce el usuario.</div>
+    <ol class="lista">
+      <li><b class="c">06</b>Las normas que lo respaldan: ISO, OWASP, NIST, Microsoft y el manual de auditoría</li>
+      <li><b class="c">07</b>Qué norma respalda cada tramo</li>
+      <li><b class="c">08</b>Registro de eventos para auditoría y minería de procesos</li>
+      <li><b class="c">09</b>Decisiones y siguientes pasos</li>
+    </ol>
+  </div>
+  <div class="pie">ERA · Alta y entrega de usuarios por tramos de control<span class="n">2</span></div>
+</section>
+
+<!-- 3 Por qué -->
+<section class="slide">
+  <div class="top"><span class="k">01 · Por qué</span><h2>Prácticas que se evitan</h2><img src="assets/logo_era_blanco.png" alt="ERA"></div>
+  <div class="body g2">
+    <ul class="lista x">
+      <li><b class="c">1</b>Quien da de alta ve o elige la contraseña inicial.</li>
+      <li><b class="c">2</b>Las contraseñas viajan por mensajería instantánea o en listas.</li>
+      <li><b class="c">3</b>La contraseña temporal no caduca.</li>
+      <li><b class="c">4</b>Un tercero da de alta a las personas y conoce sus contraseñas.</li>
+      <li><b class="c">5</b>Hay cuentas privilegiadas que no aparecen en la lista de usuarios.</li>
+      <li><b class="c">6</b>Las bajas llegan tarde y no hay revisión periódica.</li>
+      <li><b class="c">7</b>Cerrar sesión no invalida la sesión en el servidor.</li>
+    </ul>
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <div class="card" style="background:var(--marino);color:#fff;border:none"><h3 style="color:#fff">El riesgo</h3><p style="font-size:16px;color:#d8def0">Si alguien más conoce la contraseña, ya no se puede probar quién hizo qué. Cada movimiento pierde su evidencia, que es justo lo que pide una auditoría.</p></div>
+      <div class="card" style="background:var(--ambarSuave);border-color:#f2d7a1"><h3>Lo que pregunta el auditor</h3><p style="font-size:15px">«¿Cómo se comunican las contraseñas iniciales al usuario y qué medidas aseguran que se mantengan protegidas en tránsito?»</p><p class="nota" style="margin-top:8px"><i>The Operational Auditing Handbook</i>, capítulo 36, pregunta 2.10</p></div>
     </div>
   </div>
-  <footer>2</footer>
-</div></section>
+  <div class="pie">ERA · Alta y entrega de usuarios por tramos de control<span class="n">3</span></div>
+</section>
 
-<section class="s"><div class="lam">
-  <header><span class="k">El proceso</span><h2>Nueve tramos de control</h2></header>
-  <div class="cont">
-    <div class="tramos">
-      <div class="tramo"><span class="n">1</span><h3>Solicitud autorizada</h3><p>El jefe del área pide y firma, con folio, el perfil y las cuentas que revisará la persona.</p><div class="q nadie">Contraseña: no existe</div></div>
-      <div class="tramo"><span class="n">2</span><h3>Perfiles privilegiados</h3><p>Administrador, Sistemas y proveedores requieren además aprobación de Dirección y vencen.</p><div class="q nadie">Contraseña: no existe</div></div>
-      <div class="tramo"><span class="n">3</span><h3>Alta de la cuenta</h3><p>Sistemas crea la cuenta tal como se autorizó. Nace sin contraseña.</p><div class="q nadie">Contraseña: no existe</div></div>
-      <div class="tramo"><span class="n">4</span><h3>Entrega por dos canales</h3><p>Enlace de un solo uso al buzón de la persona y código por voz. Ninguno sirve solo.</p><div class="q nadie">Contraseña: no existe</div></div>
-      <div class="tramo"><span class="n">5</span><h3>Activación</h3><p>La persona define su contraseña y registra su segundo factor.</p><div class="q usuario">Contraseña: sólo el usuario</div></div>
-      <div class="tramo"><span class="n">6</span><h3>Confirmación y cierre</h3><p>Confirma que ve sólo lo suyo; cierre por inactividad y bloqueo por intentos.</p><div class="q usuario">Contraseña: sólo el usuario</div></div>
-      <div class="tramo"><span class="n">7</span><h3>Restablecimiento</h3><p>Enlace nuevo al buzón; Sistemas puede iniciarlo pero nunca ve la contraseña.</p><div class="q usuario">Contraseña: sólo el usuario</div></div>
-      <div class="tramo"><span class="n">8</span><h3>Baja</h3><p>Aviso el mismo día; la cuenta se suspende y sus sesiones se cortan.</p><div class="q nadie">Cuenta suspendida</div></div>
-      <div class="tramo"><span class="n">9</span><h3>Revisión trimestral</h3><p>Cada jefe confirma a su equipo; 90 días sin entrar, suspensión automática.</p><div class="q usuario">Se revisan perfiles, no contraseñas</div></div>
+<!-- 4 Regla central -->
+<section class="slide">
+  <div class="top"><span class="k">02 · Principio</span><h2>La regla central</h2><img src="assets/logo_era_blanco.png" alt="ERA"></div>
+  <div class="body">
+    <div class="big">En ningún tramo un tercero ni quien da de alta conocen la contraseña de una persona. <span class="acento">Antes de la activación no existe; después, sólo la conoce el usuario.</span></div>
+    <div class="sub" style="margin-top:30px">¿Quién conoce la contraseña en cada tramo?</div>
+    <div class="linea9">
+      <div class="l-n"><span class="n">1</span>Solicitud<br><b>Nadie</b></div>
+      <div class="l-n"><span class="n">2</span>Privilegiados<br><b>Nadie</b></div>
+      <div class="l-n"><span class="n">3</span>Alta<br><b>Nadie</b></div>
+      <div class="l-n"><span class="n">4</span>Entrega<br><b>Nadie</b></div>
+      <div class="l-u"><span class="n">5</span>Activación<br><b>Sólo el usuario</b></div>
+      <div class="l-u"><span class="n">6</span>Cierre<br><b>Sólo el usuario</b></div>
+      <div class="l-u"><span class="n">7</span>Restablecer<br><b>Sólo el usuario</b></div>
+      <div class="l-s"><span class="n">8</span>Baja<br><b>Cuenta suspendida</b></div>
+      <div class="l-u"><span class="n">9</span>Revisión<br><b>Sólo el usuario</b></div>
     </div>
-    <p class="nota">Diagrama interactivo por componentes: <a href="index.html">abrir el flujo por tramos</a>.</p>
+    <div class="pilares">
+      <div class="pilar" style="background:var(--violeta)"><h3>Separación de funciones</h3><p>Quien pide, quien autoriza, quien da de alta y quien usa la cuenta son personas distintas. Nadie se autoriza a sí mismo.</p></div>
+      <div class="pilar" style="background:var(--marino2)"><h3>Dos canales, ninguna contraseña en tránsito</h3><p>La activación llega en dos piezas que no sirven solas; la contraseña la define la persona y nunca viaja.</p></div>
+      <div class="pilar" style="background:var(--turquesa)"><h3>Todo deja evidencia</h3><p>Cada solicitud, alta, entrega, cambio y baja queda registrada con folio, autor y hora.</p></div>
+    </div>
+    <p class="nota" style="margin-top:16px">Prueba sencilla para cualquier cambio futuro: si en algún tramo la respuesta es «alguien distinto del usuario», el tramo no cumple.</p>
   </div>
-  <footer>3</footer>
-</div></section>
+  <div class="pie">ERA · Alta y entrega de usuarios por tramos de control<span class="n">4</span></div>
+</section>
 
-<section class="s"><div class="lam">
-  <header><span class="k">El tramo clave</span><h2>Entrega por dos canales</h2></header>
-  <div class="cont">
+<!-- 5 Componentes -->
+<section class="slide">
+  <div class="top"><span class="k">03 · Componentes</span><h2>Quién participa y qué nunca hace</h2><img src="assets/logo_era_blanco.png" alt="ERA"></div>
+  <div class="body carriles">
+    <div class="carril"><h3>Jefe del área</h3><div class="r">Pide y firma el acceso de su equipo: perfil de la matriz y cuentas que revisará cada persona. Revisa a su equipo cada trimestre.</div><div class="nunca">Nunca autoriza su propio acceso.</div><div class="tr">Actúa en los tramos<br><span>1</span><span>7</span><span>8</span><span>9</span></div></div>
+    <div class="carril"><h3>Dirección</h3><div class="r">Aprueba los perfiles privilegiados (Administrador, Sistemas) y las cuentas de proveedores, con vencimiento.</div><div class="nunca">Nunca crea cuentas.</div><div class="tr">Actúa en los tramos<br><span>2</span><span>7</span><span>9</span></div></div>
+    <div class="carril"><h3>Sistemas</h3><div class="r">Crea la cuenta exactamente como se autorizó, dicta el código por voz y suspende las bajas.</div><div class="nunca">Nunca ve, elige ni manda contraseñas.</div><div class="tr">Actúa en los tramos<br><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></div></div>
+    <div class="carril"><h3>Sistema (la aplicación)</h3><div class="r">Genera el enlace de un solo uso, lo envía desde el buzón de avisos, invalida, avisa y registra cada evento.</div><div class="nunca">Nunca guarda la contraseña de forma legible.</div><div class="tr">Actúa en los tramos<br><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></div></div>
+    <div class="carril"><h3>Usuario</h3><div class="r">Activa su cuenta, define su contraseña, registra su segundo factor y confirma que ve sólo lo suyo.</div><div class="nunca">Nunca comparte su cuenta.</div><div class="tr">Actúa en los tramos<br><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div></div>
+    <div class="carril prov"><h3>Proveedor</h3><div class="r">Da soporte técnico con cuentas propias, visibles y con vencimiento.</div><div class="nunca">Sin acceso a credenciales de la organización.</div><div class="tr">Actúa en los tramos<br><span>—</span></div></div>
+  </div>
+  <div class="pie">ERA · Alta y entrega de usuarios por tramos de control<span class="n">5</span></div>
+</section>
+
+<!-- 6 Separador tramos -->
+<section class="slide sep">
+  <img src="assets/logo_era_blanco.png" alt="ERA">
+  <div class="num">04</div>
+  <h2>Los nueve tramos de control</h2>
+  <p>Cada tramo con su diagrama por componentes, sus controles, las normas que lo respaldan y quién conoce la contraseña en ese momento. Pulse un diagrama para verlo en grande.</p>
+</section>
+
+<!-- 7..15 Tramos -->
+<section class="slide tramo">
+  <div class="top"><span class="k">Tramo 1 de 9</span><h2>Solicitud autorizada por el jefe del área</h2><img src="assets/logo_era_blanco.png" alt="ERA"></div>
+  <div class="body">
+    <div class="diag"><img src="assets/tramos/tramo_1.png" alt="Diagrama del tramo 1"></div>
+    <div class="lado">
+      <div class="quien q-nadie"><span class="d"></span><div><div class="t">¿Quién conoce la contraseña?</div><div class="v">Nadie: aún no existe</div></div></div>
+      <div class="obj">El acceso nace de una necesidad de trabajo, pedida por escrito, con folio y firmada por el jefe del área.</div>
+      <div><div class="sub">Controles</div>
+        <div class="ctl"><b>C1.1</b> Canal institucional con folio y firma del jefe; nunca una lista por mensajería.</div>
+        <div class="ctl"><b>C1.2</b> Nadie pide ni autoriza su propio acceso.</div>
+        <div class="ctl"><b>C1.3</b> Perfil de la matriz y cuentas que revisa, una por una.</div></div>
+      <div><div class="sub">Normas</div><span class="chip iso">ISO 5.15 · 5.18</span><span class="chip owasp">ASVS 8.2</span><span class="chip man">Manual 1.5 · 2.1</span><span class="chip area">Matriz del área</span></div>
+    </div>
+  </div>
+  <div class="pie">ERA · Alta y entrega de usuarios por tramos de control<span class="n">7</span></div>
+</section>
+
+<section class="slide tramo">
+  <div class="top"><span class="k">Tramo 2 de 9</span><h2>Perfiles privilegiados</h2><img src="assets/logo_era_blanco.png" alt="ERA"></div>
+  <div class="body">
+    <div class="diag"><img src="assets/tramos/tramo_2.png" alt="Diagrama del tramo 2"></div>
+    <div class="lado">
+      <div class="quien q-nadie"><span class="d"></span><div><div class="t">¿Quién conoce la contraseña?</div><div class="v">Nadie: aún no existe</div></div></div>
+      <div class="obj">Analistas y coordinadores quedan autorizados con la firma del jefe. Los perfiles que pueden cambiar el sistema o ver todo requieren además a Dirección.</div>
+      <div><div class="sub">Controles</div>
+        <div class="ctl"><b>C2.1</b> El permiso sale de la matriz de permisos por perfil.</div>
+        <div class="ctl"><b>C2.2</b> Administrador, Sistemas y proveedores: aprobación de Dirección.</div>
+        <div class="ctl"><b>C2.3</b> Cuentas de proveedores con vencimiento (máximo 90 días) y segundo factor.</div></div>
+      <div><div class="sub">Normas</div><span class="chip iso">ISO 8.2</span><span class="chip owasp">ASVS 8.2 · 8.3</span><span class="chip ms">Microsoft: vencimiento de externos</span><span class="chip man">Manual 2.5</span></div>
+    </div>
+  </div>
+  <div class="pie">ERA · Alta y entrega de usuarios por tramos de control<span class="n">8</span></div>
+</section>
+
+<section class="slide tramo">
+  <div class="top"><span class="k">Tramo 3 de 9</span><h2>Alta de la cuenta</h2><img src="assets/logo_era_blanco.png" alt="ERA"></div>
+  <div class="body">
+    <div class="diag"><img src="assets/tramos/tramo_3.png" alt="Diagrama del tramo 3"></div>
+    <div class="lado">
+      <div class="quien q-nadie"><span class="d"></span><div><div class="t">¿Quién conoce la contraseña?</div><div class="v">Nadie: la cuenta nace sin ella</div></div></div>
+      <div class="obj">Sistemas crea la cuenta exactamente como se autorizó. La cuenta nace bloqueada y sin contraseña: nadie puede elegirla ni verla.</div>
+      <div><div class="sub">Controles</div>
+        <div class="ctl"><b>C3.1</b> Sin folio aprobado no hay alta.</div>
+        <div class="ctl"><b>C3.2</b> Sistemas no captura, no elige y no ve contraseñas.</div>
+        <div class="ctl"><b>C3.3</b> Una cuenta por persona con su buzón institucional; ninguna genérica.</div></div>
+      <div><div class="sub">Normas</div><span class="chip iso">ISO 5.16</span><span class="chip owasp">ASVS 6.3.2 · 6.4.6</span></div>
+    </div>
+  </div>
+  <div class="pie">ERA · Alta y entrega de usuarios por tramos de control<span class="n">9</span></div>
+</section>
+
+<section class="slide tramo">
+  <div class="top"><span class="k">Tramo 4 de 9</span><h2>Entrega por dos canales</h2><img src="assets/logo_era_blanco.png" alt="ERA"></div>
+  <div class="body">
+    <div class="diag"><img src="assets/tramos/tramo_4.png" alt="Diagrama del tramo 4"></div>
+    <div class="lado">
+      <div class="quien q-nadie"><span class="d"></span><div><div class="t">¿Quién conoce la contraseña?</div><div class="v">Nadie. Sistemas sólo conoce el código</div></div></div>
+      <div class="obj">Dos piezas por dos canales: un enlace de un solo uso al buzón de la persona y un código de 6 dígitos dictado por voz. Ninguna sirve sola.</div>
+      <div><div class="sub">Controles</div>
+        <div class="ctl"><b>C4.1 · C4.2</b> Dos piezas; enlace aleatorio de un solo uso que vence en 24 horas.</div>
+        <div class="ctl"><b>C4.3 · C4.4</b> Nada por mensajería; identidad confirmada antes de dictar.</div>
+        <div class="ctl"><b>C4.5</b> El enlace sale del buzón de avisos, que nadie lee y no guarda copia.</div></div>
+      <div><div class="sub">Normas</div><span class="chip iso">ISO 5.17</span><span class="chip owasp">ASVS 6.4.1 · 6.4.6</span><span class="chip nist">NIST 63A 3.8 · 4.1</span><span class="chip owasp">Guía OWASP: canal aparte</span><span class="chip man">Manual 2.10</span></div>
+    </div>
+  </div>
+  <div class="pie">ERA · Alta y entrega de usuarios por tramos de control<span class="n">10</span></div>
+</section>
+
+<section class="slide">
+  <div class="top"><span class="k">Tramo 4 · en detalle</span><h2>Por qué dos piezas y no una contraseña por correo</h2><img src="assets/logo_era_blanco.png" alt="ERA"></div>
+  <div class="body">
     <div class="canales">
-      <div class="caja c1"><b>Pieza 1</b><br>Enlace aleatorio de un solo uso, del buzón institucional de avisos al buzón de la persona. Vence en 24 horas.</div>
-      <div class="flecha">+</div>
-      <div class="caja c1"><b>Pieza 2</b><br>Código de 6 dígitos que Sistemas dicta por voz, después de confirmar la identidad.</div>
-      <div class="flecha">→</div>
-      <div class="caja c2"><b>La persona</b><br>junta las dos piezas y define ella misma su contraseña.</div>
+      <div class="caja c-env"><b>Pieza 1 · enlace</b>Aleatorio y de un solo uso. Sale del buzón institucional de avisos y llega sólo al buzón de la persona. Vence en 24 horas.</div>
+      <div class="op">+</div>
+      <div class="caja c-env"><b>Pieza 2 · código</b>Seis dígitos que Sistemas dicta por una llamada, después de confirmar la identidad. Nunca por escrito.</div>
+      <div class="op">→</div>
+      <div class="caja c-usu"><b>La persona</b>Junta las dos piezas y define ella misma su contraseña. A partir de aquí sólo ella la conoce.</div>
     </div>
-    <div class="grid2" style="margin-top:22px">
-      <div class="card"><h3>Por qué dos piezas</h3><p>Quien manda el enlace no tiene el código, y el código solo no abre nada. Si el enlace saliera del buzón de quien da de alta, esa persona tendría las dos piezas.</p></div>
-      <div class="caja c3"><b>Sin acceso a credenciales</b><br>El proveedor no recibe ni ve el enlace ni el código. No da de alta, no entrega y no conoce contraseñas.</div>
+    <div class="g3" style="margin-top:26px">
+      <div class="card"><h3>Si se manda la contraseña por correo</h3><p>Quien la manda la conoce y queda guardada en sus enviados para siempre.</p></div>
+      <div class="card"><h3>Si el enlace sale del buzón de Sistemas</h3><p>Sistemas tendría las dos piezas: el enlace en sus enviados y el código que dicta.</p></div>
+      <div class="card"><h3>Con dos canales</h3><p>Quien manda el enlace no tiene el código, el código solo no abre nada y el proveedor no ve ninguna de las dos.</p></div>
+    </div>
+    <div class="sub" style="margin-top:22px">¿Qué pasa si…?</div>
+    <div class="g3">
+      <div class="card" style="background:var(--ambarSuave);border-color:#f2d7a1"><h3>…el enlace vence</h3><p>Se invalida solo a las 24 horas, queda registrado y Sistemas emite uno nuevo. El anterior ya no sirve.</p></div>
+      <div class="card" style="background:var(--ambarSuave);border-color:#f2d7a1"><h3>…alguien intercepta el correo</h3><p>Sin el código dictado por voz no puede activar la cuenta, y el intento fallido se bloquea y se registra.</p></div>
+      <div class="card" style="background:var(--ambarSuave);border-color:#f2d7a1"><h3>…se pierde el código</h3><p>Sistemas confirma otra vez la identidad y reemite las dos piezas. Nunca se manda el código por escrito.</p></div>
     </div>
   </div>
-  <footer>4</footer>
-</div></section>
+  <div class="pie">ERA · Alta y entrega de usuarios por tramos de control<span class="n">11</span></div>
+</section>
 
-<section class="s"><div class="lam">
-  <header><span class="k">Reglas</span><h2>La credencial</h2></header>
-  <div class="cont">
+<section class="slide tramo">
+  <div class="top"><span class="k">Tramo 5 de 9</span><h2>Activación por el usuario</h2><img src="assets/logo_era_blanco.png" alt="ERA"></div>
+  <div class="body">
+    <div class="diag"><img src="assets/tramos/tramo_5.png" alt="Diagrama del tramo 5"></div>
+    <div class="lado">
+      <div class="quien q-usu"><span class="d"></span><div><div class="t">¿Quién conoce la contraseña?</div><div class="v">Sólo el usuario</div></div></div>
+      <div class="obj">La persona junta las dos piezas, define su contraseña y registra su segundo factor. Se guarda de forma irreversible: nadie la puede leer ni recuperar.</div>
+      <div><div class="sub">Controles</div>
+        <div class="ctl"><b>C5.1</b> 15 caracteres mínimo sin segundo factor; sin reglas de composición; se rechazan las filtradas.</div>
+        <div class="ctl"><b>C5.2 · C5.3</b> Enlace y código se invalidan al usarse; segundo factor antes de operar.</div>
+        <div class="ctl"><b>C5.4</b> Intentos fallidos: bloqueo temporal y registro.</div></div>
+      <div><div class="sub">Normas</div><span class="chip iso">ISO 5.17 · 8.5</span><span class="chip owasp">ASVS 6.2.x · 6.3.3</span><span class="chip nist">NIST 63B 3.1.1.2</span><span class="chip man">Manual 2.8</span></div>
+    </div>
+  </div>
+  <div class="pie">ERA · Alta y entrega de usuarios por tramos de control<span class="n">12</span></div>
+</section>
+
+<section class="slide tramo">
+  <div class="top"><span class="k">Tramo 6 de 9</span><h2>Confirmación y cierre</h2><img src="assets/logo_era_blanco.png" alt="ERA"></div>
+  <div class="body">
+    <div class="diag"><img src="assets/tramos/tramo_6.png" alt="Diagrama del tramo 6"></div>
+    <div class="lado">
+      <div class="quien q-usu"><span class="d"></span><div><div class="t">¿Quién conoce la contraseña?</div><div class="v">Sólo el usuario</div></div></div>
+      <div class="obj">La persona confirma que ve sólo su perfil y sus cuentas. La solicitud se cierra con evidencia y la persona recibe aviso.</div>
+      <div><div class="sub">Controles</div>
+        <div class="ctl"><b>C6.1 · C6.3</b> Confirma que ve sólo lo suyo; la solicitud se cierra con evidencia.</div>
+        <div class="ctl"><b>C6.2</b> Toda novedad de la cuenta se avisa a su buzón.</div>
+        <div class="ctl"><b>C6.4</b> Cierre por inactividad sin perder lo guardado; bloqueo por intentos fallidos.</div></div>
+      <div><div class="sub">Normas</div><span class="chip iso">ISO 8.5</span><span class="chip owasp">ASVS 7.4.1 · 6.3.7</span><span class="chip nist">NIST 63B 4.6</span><span class="chip area">Reglas 3 y 4 del área</span></div>
+    </div>
+  </div>
+  <div class="pie">ERA · Alta y entrega de usuarios por tramos de control<span class="n">13</span></div>
+</section>
+
+<section class="slide tramo">
+  <div class="top"><span class="k">Tramo 7 de 9</span><h2>Restablecimiento y cambios de perfil</h2><img src="assets/logo_era_blanco.png" alt="ERA"></div>
+  <div class="body">
+    <div class="diag"><img src="assets/tramos/tramo_7.png" alt="Diagrama del tramo 7"></div>
+    <div class="lado">
+      <div class="quien q-usu"><span class="d"></span><div><div class="t">¿Quién conoce la contraseña?</div><div class="v">Sólo el usuario</div></div></div>
+      <div class="obj">Quien olvida su contraseña la restablece con un enlace nuevo. Sistemas puede iniciar el restablecimiento, pero nunca ve la contraseña nueva.</div>
+      <div><div class="sub">Controles</div>
+        <div class="ctl"><b>C7.1</b> Sistemas inicia; nunca elige ni ve la contraseña.</div>
+        <div class="ctl"><b>C7.2</b> Restablecer a otro administrador requiere a Dirección.</div>
+        <div class="ctl"><b>C7.3 · C7.4</b> Todo cambio cierra sesiones y se avisa; un cambio de perfil es solicitud nueva.</div></div>
+      <div><div class="sub">Normas</div><span class="chip iso">ISO 5.17</span><span class="chip owasp">ASVS 6.4.6 · 6.3.7 · 7.4.3</span><span class="chip nist">NIST 63B 4.6</span><span class="chip owasp">Guía OWASP completa</span></div>
+    </div>
+  </div>
+  <div class="pie">ERA · Alta y entrega de usuarios por tramos de control<span class="n">14</span></div>
+</section>
+
+<section class="slide tramo">
+  <div class="top"><span class="k">Tramo 8 de 9</span><h2>Baja</h2><img src="assets/logo_era_blanco.png" alt="ERA"></div>
+  <div class="body">
+    <div class="diag"><img src="assets/tramos/tramo_8.png" alt="Diagrama del tramo 8"></div>
+    <div class="lado">
+      <div class="quien q-nadie"><span class="d"></span><div><div class="t">¿Quién conoce la contraseña?</div><div class="v">Cuenta suspendida; sesiones cortadas</div></div></div>
+      <div class="obj">Cuando la persona sale, cambia de puesto o termina su contrato, el acceso se corta el mismo día. La cuenta se suspende y no se borra, para conservar el historial.</div>
+      <div><div class="sub">Controles</div>
+        <div class="ctl"><b>C8.1</b> Aviso y suspensión el mismo día.</div>
+        <div class="ctl"><b>C8.2</b> Todas las sesiones abiertas se cortan al suspender.</div>
+        <div class="ctl"><b>C8.3</b> Las cuentas de proveedores vencen solas; ninguna oculta.</div></div>
+      <div><div class="sub">Normas</div><span class="chip iso">ISO 5.18</span><span class="chip owasp">ASVS 7.4.2</span><span class="chip man">Manual 2.2</span></div>
+    </div>
+  </div>
+  <div class="pie">ERA · Alta y entrega de usuarios por tramos de control<span class="n">15</span></div>
+</section>
+
+<section class="slide tramo">
+  <div class="top"><span class="k">Tramo 9 de 9</span><h2>Revisión trimestral</h2><img src="assets/logo_era_blanco.png" alt="ERA"></div>
+  <div class="body">
+    <div class="diag"><img src="assets/tramos/tramo_9.png" alt="Diagrama del tramo 9"></div>
+    <div class="lado">
+      <div class="quien q-usu"><span class="d"></span><div><div class="t">¿Quién conoce la contraseña?</div><div class="v">Se revisan perfiles, nunca contraseñas</div></div></div>
+      <div class="obj">Cada tres meses cada jefe confirma a su equipo y Dirección revisa los perfiles privilegiados y las cuentas de proveedores.</div>
+      <div><div class="sub">Controles</div>
+        <div class="ctl"><b>C9.1</b> Lista por equipo: persona, perfil, cuentas, último ingreso y vigencia.</div>
+        <div class="ctl"><b>C9.2 · C9.3</b> Lo no justificado se suspende; 90 días sin entrar, suspensión automática.</div>
+        <div class="ctl"><b>C9.4</b> Dirección revisa privilegiados y proveedores.</div></div>
+      <div><div class="sub">Normas</div><span class="chip iso">ISO 5.18 · 8.2</span><span class="chip ms">Microsoft: revisiones de acceso</span><span class="chip man">Manual 2.3 · 2.7</span><span class="chip area">Regla 6 del área</span></div>
+    </div>
+  </div>
+  <div class="pie">ERA · Alta y entrega de usuarios por tramos de control<span class="n">16</span></div>
+</section>
+
+<!-- Reglas de la credencial -->
+<section class="slide">
+  <div class="top"><span class="k">05 · Reglas</span><h2>La credencial</h2><img src="assets/logo_era_blanco.png" alt="ERA"></div>
+  <div class="body">
     <table>
-      <tr><th>Regla</th><th>Qué se hace</th><th>Norma</th></tr>
-      <tr><td>Credencial inicial</td><td>Enlace aleatorio, de un solo uso, que caduca; el administrador nunca ve ni elige la contraseña</td><td>OWASP ASVS 6.4.1 y 6.4.6</td></tr>
-      <tr><td>Longitud</td><td>Mínimo 15 caracteres sin segundo factor; 8 con segundo factor; se permiten frases</td><td>NIST SP 800-63B-4 §3.1.1.2 · ASVS 6.2.1</td></tr>
-      <tr><td>Composición</td><td>Sin obligar mayúsculas, números o símbolos</td><td>NIST §3.1.1.2 · ASVS 6.2.5</td></tr>
-      <tr><td>Contraseñas filtradas</td><td>Se rechazan las comunes o comprometidas</td><td>NIST §3.1.1.2 · ASVS 6.2.4 y 6.2.12</td></tr>
-      <tr><td>Cambio periódico</td><td>No; sólo si hay sospecha de compromiso</td><td>NIST §3.1.1.2 · ASVS 6.2.10</td></tr>
-      <tr><td>Segundo factor</td><td>Obligatorio para privilegiados y proveedores; para todos antes de producción</td><td>ASVS 6.3.3 · ISO 27001 8.5</td></tr>
-      <tr><td>Cierre de sesión y bajas</td><td>Invalida la sesión en el servidor; al suspender se cortan todas</td><td>ASVS 7.4.1 y 7.4.2</td></tr>
-      <tr><td>Avisos</td><td>Correo a la persona en cada alta, cambio o restablecimiento</td><td>NIST SP 800-63B-4 §4.6 · ASVS 6.3.7</td></tr>
+      <tr><th style="width:190px">Regla</th><th>Qué se hace</th><th style="width:280px">Norma</th></tr>
+      <tr><td><b>Credencial inicial</b></td><td>Enlace aleatorio de un solo uso que caduca; el administrador nunca ve ni elige la contraseña</td><td><span class="chip owasp">ASVS 6.4.1 · 6.4.6</span></td></tr>
+      <tr><td><b>Longitud</b></td><td>Mínimo 15 caracteres sin segundo factor y 8 con segundo factor; se permiten frases</td><td><span class="chip nist">NIST 63B 3.1.1.2</span><span class="chip owasp">ASVS 6.2.1</span></td></tr>
+      <tr><td><b>Composición</b></td><td>Sin obligar mayúsculas, números o símbolos</td><td><span class="chip nist">NIST 63B 3.1.1.2</span><span class="chip owasp">ASVS 6.2.5</span></td></tr>
+      <tr><td><b>Contraseñas filtradas</b></td><td>Se rechazan las comunes o comprometidas</td><td><span class="chip nist">NIST 63B 3.1.1.2</span><span class="chip owasp">ASVS 6.2.4 · 6.2.12</span></td></tr>
+      <tr><td><b>Cambio periódico</b></td><td>No; sólo si hay sospecha de compromiso</td><td><span class="chip nist">NIST 63B 3.1.1.2</span><span class="chip owasp">ASVS 6.2.10</span></td></tr>
+      <tr><td><b>Segundo factor</b></td><td>Obligatorio para privilegiados y proveedores; para todos antes de producción</td><td><span class="chip owasp">ASVS 6.3.3</span><span class="chip iso">ISO 8.5</span></td></tr>
+      <tr><td><b>Sesiones</b></td><td>Cerrar sesión la invalida en el servidor; suspender corta todas; cierre por inactividad</td><td><span class="chip owasp">ASVS 7.4.1 · 7.4.2</span></td></tr>
+      <tr><td><b>Avisos</b></td><td>Correo a la persona en cada alta, cambio o restablecimiento</td><td><span class="chip nist">NIST 63B 4.6</span><span class="chip owasp">ASVS 6.3.7</span></td></tr>
     </table>
   </div>
-  <footer>5</footer>
-</div></section>
+  <div class="pie">ERA · Alta y entrega de usuarios por tramos de control<span class="n">17</span></div>
+</section>
 
-<section class="s"><div class="lam">
-  <header><span class="k">Fundamento</span><h2>Las normas que se aplican</h2></header>
-  <div class="cont grid3">
-    <div class="card" style="text-align:center"><img src="assets/logo_iso.png" alt="ISO" style="height:70px"><h3>ISO/IEC 27001:2022</h3><p>El marco de gestión: qué controles de acceso debe tener la organización.</p></div>
-    <div class="card" style="text-align:center"><img src="assets/logo_owasp.png" alt="OWASP" style="height:70px;max-width:100%"><h3>OWASP ASVS 5.0 y guías</h3><p>Lo que debe cumplir la aplicación, requisito por requisito.</p></div>
-    <div class="card" style="text-align:center"><img src="assets/logo_nist.png" alt="NIST" style="height:70px;max-width:100%"><h3>NIST SP 800-63-4</h3><p>Cómo se entregan y se manejan contraseñas y autenticadores.</p></div>
-    <div class="card"><h3>Microsoft Learn (Entra ID)</h3><p>Cómo se hace en la plataforma de identidades: pase de acceso temporal y revisiones de acceso.</p></div>
+<!-- Separador normas -->
+<section class="slide sep">
+  <img src="assets/logo_era_blanco.png" alt="ERA">
+  <div class="num">06</div>
+  <h2>Las normas que lo respaldan</h2>
+  <p>Del marco de gestión (ISO) a los requisitos de la aplicación (OWASP), la forma de manejar contraseñas (NIST), la plataforma (Microsoft) y lo que revisa un auditor.</p>
+</section>
+
+<section class="slide">
+  <div class="top"><span class="k">06 · Panorama</span><h2>Cinco fuentes, un mismo proceso</h2><img src="assets/logo_era_blanco.png" alt="ERA"></div>
+  <div class="body g3">
+    <div class="card" style="text-align:center"><img src="assets/logo_iso.png" alt="ISO" style="height:78px"><h3 style="margin-top:12px">ISO/IEC 27001:2022</h3><p>El marco de gestión: qué controles de acceso debe tener la organización.</p></div>
+    <div class="card" style="text-align:center"><img src="assets/logo_owasp.png" alt="OWASP" style="height:78px;max-width:100%"><h3 style="margin-top:12px">OWASP ASVS 5.0 y guías</h3><p>Lo que debe cumplir la aplicación, requisito por requisito.</p></div>
+    <div class="card" style="text-align:center"><img src="assets/logo_nist.png" alt="NIST" style="height:78px;max-width:100%"><h3 style="margin-top:12px">NIST SP 800-63-4</h3><p>Cómo se entregan y manejan contraseñas y autenticadores.</p></div>
+    <div class="card"><h3>Microsoft Learn · Entra ID</h3><p>Cómo se hace en la plataforma de identidades: pase de acceso temporal, accesos externos con vencimiento y revisiones de acceso.</p></div>
     <div class="card"><h3><i>The Operational Auditing Handbook</i></h3><p>Capítulo 36: lo que revisa un auditor del control de accesos, incluida la entrega de contraseñas iniciales.</p></div>
-    <div class="card"><h3>Matriz del área usuaria</h3><p>Perfiles, permisos por módulo y reglas propias: autoriza el jefe del área y se revisa cada trimestre.</p></div>
+    <div class="card" style="background:var(--violetaSuave);border-color:#d9d3ff"><h3>Matriz del área usuaria</h3><p>Perfiles, permisos por módulo y reglas propias: autoriza el jefe del área y se revisa cada trimestre.</p></div>
   </div>
-  <footer>6</footer>
-</div></section>
+  <div class="pie">ERA · Alta y entrega de usuarios por tramos de control<span class="n">19</span></div>
+</section>
 
-<section class="s"><div class="lam">
-  <header><span class="k">Norma 1</span><h2>ISO/IEC 27001:2022 · Anexo A</h2></header>
-  <div class="cont norma">
-    <div class="img"><img src="assets/logo_iso.png" alt="ISO"><div class="cred">Marca registrada de la Organización Internacional de Normalización</div></div>
+<section class="slide">
+  <div class="top"><span class="k">Norma 1</span><h2>ISO/IEC 27001:2022 · Anexo A</h2><img src="assets/logo_era_blanco.png" alt="ERA"></div>
+  <div class="body norma">
+    <div class="im"><img src="assets/logo_iso.png" alt="ISO" style="padding:24px"><div class="cred">Marca registrada de la Organización Internacional de Normalización</div></div>
     <div>
-      <p style="margin-top:0;font-size:15px">La norma de sistemas de gestión de seguridad de la información. Su Anexo A lista los controles; estos son los del proceso de accesos:</p>
+      <p style="margin:0 0 14px;font-size:15px;line-height:1.5">La norma de sistemas de gestión de seguridad de la información. Su Anexo A lista los controles; estos seis son los del proceso de accesos:</p>
       <div class="req">
-        <div><b>5.15 Control de acceso.</b> Reglas de acceso definidas por el negocio y la seguridad. → Matriz de permisos por perfil.</div>
+        <div><b>5.15 Control de acceso.</b> Reglas de acceso según el negocio y la seguridad. → Matriz de permisos.</div>
         <div><b>5.16 Gestión de identidades.</b> Todo el ciclo de vida de la identidad. → Tramos 1 a 9.</div>
         <div><b>5.17 Información de autenticación.</b> Asignar y manejar contraseñas con un proceso controlado. → Tramos 4, 5 y 7.</div>
-        <div><b>5.18 Derechos de acceso.</b> Dar, revisar, cambiar y quitar accesos según la política. → Tramos 1, 2, 8 y 9.</div>
+        <div><b>5.18 Derechos de acceso.</b> Dar, revisar, cambiar y quitar accesos. → Tramos 1, 2, 8 y 9.</div>
         <div><b>8.2 Accesos privilegiados.</b> Restringidos y controlados. → Tramo 2 y revisión de Dirección.</div>
-        <div><b>8.5 Autenticación segura.</b> Técnicas de autenticación acordes al riesgo. → Segundo factor y reglas de contraseña.</div>
+        <div><b>8.5 Autenticación segura.</b> Técnicas acordes al riesgo. → Segundo factor y reglas de contraseña.</div>
       </div>
-      <p class="nota">El texto oficial de ISO es de pago y su sitio no permitió la consulta automática. Títulos y descripciones verificados en dos fuentes secundarias independientes (<a href="https://docs.evolveum.com/midpoint/compliance/iso27001/5.16/">Evolveum</a> y <a href="https://advisera.com/iso27001/control-5-16-identity-management/">Advisera</a>); la numeración, en el <a href="https://csrc.nist.gov/projects/olir">mapeo oficial de NIST a ISO/IEC 27001:2022</a>. Conviene confirmarlos contra la norma adquirida.</p>
+      <div class="aplica"><b>Se aplica en</b><span>Tramo 1 · 5.15 y 5.18</span><span>Tramo 2 · 8.2</span><span>Tramo 3 · 5.16</span><span>Tramos 4, 5 y 7 · 5.17</span><span>Tramos 5 y 6 · 8.5</span><span>Tramos 8 y 9 · 5.18</span></div>
+      <p class="nota" style="margin-top:12px">El texto oficial de ISO es de pago y su sitio no permitió la consulta automática. Títulos verificados en dos fuentes secundarias independientes (<a href="https://docs.evolveum.com/midpoint/compliance/iso27001/5.16/">Evolveum</a>, <a href="https://advisera.com/iso27001/control-5-16-identity-management/">Advisera</a>); numeración en el <a href="https://csrc.nist.gov/projects/olir">mapeo oficial de NIST</a>. Conviene confirmarlos contra la norma adquirida.</p>
     </div>
   </div>
-  <footer>7</footer>
-</div></section>
+  <div class="pie">ERA · Alta y entrega de usuarios por tramos de control<span class="n">20</span></div>
+</section>
 
-<section class="s"><div class="lam">
-  <header><span class="k">Norma 2</span><h2>OWASP ASVS 5.0</h2></header>
-  <div class="cont norma">
-    <div class="img"><img src="assets/portada_owasp_asvs_5.0.png" alt="Portada de OWASP ASVS 5.0"><div class="cred">Portada: OWASP Foundation, CC BY-SA 4.0</div></div>
+<section class="slide">
+  <div class="top"><span class="k">Norma 2</span><h2>OWASP ASVS 5.0</h2><img src="assets/logo_era_blanco.png" alt="ERA"></div>
+  <div class="body norma">
+    <div class="im"><img src="assets/portada_owasp_asvs_5.0.png" alt="Portada de OWASP ASVS 5.0"><div class="cred">Portada: OWASP Foundation, CC BY-SA 4.0</div></div>
     <div>
-      <p style="margin-top:0;font-size:15px">El estándar de verificación de seguridad de aplicaciones de la fundación OWASP. Tres niveles; para datos sensibles se pide al menos el nivel 2.</p>
+      <p style="margin:0 0 14px;font-size:15px;line-height:1.5">El estándar de verificación de seguridad de aplicaciones de la fundación OWASP. Tres niveles; para datos sensibles se pide al menos el nivel 2.</p>
       <div class="req">
-        <div><b>6.4.1</b> La credencial inicial es aleatoria y caduca pronto o al usarse; nunca se vuelve la contraseña permanente.</div>
+        <div><b>6.4.1</b> La credencial inicial es aleatoria y caduca pronto o al usarse; nunca se vuelve la permanente.</div>
         <div><b>6.4.6</b> El administrador puede iniciar el restablecimiento, pero no elegir ni conocer la contraseña.</div>
         <div><b>6.2.1 · 6.2.5</b> Al menos 8 caracteres (15 recomendado) y sin reglas de composición.</div>
-        <div><b>6.2.10 · 6.2.12</b> Sin cambio periódico obligatorio; se revisan contra contraseñas filtradas.</div>
+        <div><b>6.2.10 · 6.2.12</b> Sin cambio periódico obligatorio; revisión contra contraseñas filtradas.</div>
         <div><b>6.3.3 · 6.3.7</b> Segundo factor; aviso al usuario de cada cambio en su autenticación.</div>
-        <div><b>7.4.1 · 7.4.2 · 8.2 · 8.3</b> Cerrar sesión invalida la sesión; bajas cortan sesiones; permisos aplicados en el servidor.</div>
+        <div><b>7.4 · 8.2 · 8.3</b> Cerrar sesión la invalida; bajas cortan sesiones; permisos aplicados en el servidor.</div>
       </div>
-      <p class="nota">Fuente: <a href="https://github.com/OWASP/ASVS/tree/v5.0.0_release/5.0/en">OWASP ASVS 5.0.0, capítulos V6, V7 y V8</a>.</p>
+      <div class="aplica"><b>Se aplica en</b><span>Tramo 3 · 6.3.2</span><span>Tramo 4 · 6.4.1 y 6.4.6</span><span>Tramo 5 · 6.2 y 6.3.3</span><span>Tramo 6 · 7.4.1</span><span>Tramo 7 · 6.3.7 y 7.4.3</span><span>Tramo 8 · 7.4.2</span><span>Tramos 1 y 2 · 8.2 y 8.3</span></div>
+      <p class="nota" style="margin-top:12px">Fuente: <a href="https://github.com/OWASP/ASVS/tree/v5.0.0_release/5.0/en">OWASP ASVS 5.0.0, capítulos V6, V7 y V8</a>.</p>
     </div>
   </div>
-  <footer>8</footer>
-</div></section>
+  <div class="pie">ERA · Alta y entrega de usuarios por tramos de control<span class="n">21</span></div>
+</section>
 
-<section class="s"><div class="lam">
-  <header><span class="k">Norma 3</span><h2>NIST SP 800-63B-4 y SP 800-63A-4</h2></header>
-  <div class="cont norma">
-    <div class="img"><img src="assets/portada_nist_sp_800-63b-4.png" alt="Portada de NIST SP 800-63B-4"><div class="cred">Portada: NIST, obra del gobierno de Estados Unidos</div></div>
+<section class="slide">
+  <div class="top"><span class="k">Norma 3</span><h2>NIST SP 800-63B-4 y SP 800-63A-4</h2><img src="assets/logo_era_blanco.png" alt="ERA"></div>
+  <div class="body norma">
+    <div class="im"><img src="assets/portada_nist_sp_800-63b-4.png" alt="Portada de NIST SP 800-63B-4"><div class="cred">Portada: NIST, obra del gobierno de Estados Unidos</div></div>
     <div>
-      <p style="margin-top:0;font-size:15px">Las guías de identidad digital del Instituto Nacional de Estándares y Tecnología de Estados Unidos (2025). Cambiaron prácticas viejas: ya no se exige mezclar caracteres ni cambiar la contraseña cada tanto.</p>
+      <p style="margin:0 0 14px;font-size:15px;line-height:1.5">Guías de identidad digital del Instituto Nacional de Estándares y Tecnología de Estados Unidos (2025). Cambiaron prácticas viejas: ya no se exige mezclar caracteres ni cambiar la contraseña cada tanto.</p>
       <div class="req">
         <div><b>63B §3.1.1.2</b> 15 caracteres mínimo con un solo factor; 8 con segundo factor.</div>
-        <div><b>63B §3.1.1.2</b> Prohibido imponer composición o cambios periódicos; obligatorio comparar contra una lista de contraseñas comprometidas.</div>
+        <div><b>63B §3.1.1.2</b> Prohibido imponer composición o cambios periódicos; lista de contraseñas comprometidas obligatoria.</div>
         <div><b>63B §4.6</b> Los eventos de la cuenta se avisan a la persona.</div>
-        <div><b>63A §3.8</b> Códigos de confirmación aleatorios, de un solo uso, de 24 horas como máximo por correo.</div>
-        <div><b>63A §4.1</b> Si la credencial se entrega fuera de una sesión protegida, se confirma a la persona con un código de continuación.</div>
-        <div><b>Cómo se aplica</b> Enlace de 24 horas al buzón + código por voz (tramo 4).</div>
+        <div><b>63A §3.8</b> Códigos aleatorios, de un solo uso, de 24 horas como máximo por correo.</div>
+        <div><b>63A §4.1</b> Fuera de una sesión protegida, se confirma a la persona con un código de continuación.</div>
+        <div><b>Aplicación</b> Enlace de 24 horas al buzón + código por voz (tramo 4).</div>
       </div>
-      <p class="nota">Fuentes: <a href="https://pages.nist.gov/800-63-4/sp800-63b.html">SP 800-63B-4</a> y <a href="https://pages.nist.gov/800-63-4/sp800-63a.html">SP 800-63A-4</a>.</p>
+      <div class="aplica"><b>Se aplica en</b><span>Tramo 4 · 63A 3.8 y 4.1</span><span>Tramo 5 · 63B 3.1.1.2</span><span>Tramos 6 y 7 · 63B 4.6</span></div>
+      <p class="nota" style="margin-top:12px">Fuentes: <a href="https://pages.nist.gov/800-63-4/sp800-63b.html">SP 800-63B-4</a> y <a href="https://pages.nist.gov/800-63-4/sp800-63a.html">SP 800-63A-4</a>.</p>
     </div>
   </div>
-  <footer>9</footer>
-</div></section>
+  <div class="pie">ERA · Alta y entrega de usuarios por tramos de control<span class="n">22</span></div>
+</section>
 
-<section class="s"><div class="lam">
-  <header><span class="k">Normas 4 a 6</span><h2>Guías de OWASP, Microsoft y el manual de auditoría</h2></header>
-  <div class="cont grid3">
-    <div class="card"><img src="assets/logo_owasp.png" alt="OWASP" style="height:34px"><h3 style="margin-top:8px">Guía para restablecer contraseñas</h3><p>Canal aparte para el restablecimiento; tokens aleatorios, de un solo uso y con caducidad; nunca mandar la contraseña por correo; cerrar las demás sesiones.</p><p class="nota"><a href="https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html">OWASP Forgot Password Cheat Sheet</a></p></div>
-    <div class="card"><h3>Microsoft Learn · Entra ID</h3><p>Pase de acceso temporal: código con tiempo límite para el primer ingreso sin contraseña temporal. Para externos: accesos con fecha de vencimiento y revisión trimestral o más frecuente.</p><p class="nota"><a href="https://learn.microsoft.com/entra/identity/authentication/howto-authentication-temporary-access-pass">Temporary Access Pass</a> · <a href="https://learn.microsoft.com/entra/architecture/6-secure-access-entitlement-managment">Acceso de externos</a></p></div>
-    <div class="card"><h3><i>The Operational Auditing Handbook</i></h3><p>Capítulo 36, «System Access Control»: alta con autorización, baja inmediata, revisión periódica de usuarios y la pregunta del auditor: «¿Cómo se comunican las contraseñas iniciales y cómo se protegen en tránsito?»</p><p class="nota">Chambers y Rand, Wiley, capítulo 36, preguntas 1.5, 2.2, 2.3 y 2.10.</p></div>
+<section class="slide">
+  <div class="top"><span class="k">Normas 4 a 6</span><h2>Guía de OWASP, Microsoft y manual de auditoría</h2><img src="assets/logo_era_blanco.png" alt="ERA"></div>
+  <div class="body g3">
+    <div class="card"><img src="assets/logo_owasp.png" alt="OWASP" style="height:36px"><h3 style="margin-top:10px">Restablecer contraseñas</h3><p>Canal aparte; tokens aleatorios, de un solo uso y con caducidad; nunca mandar la contraseña por correo; cerrar las demás sesiones.</p><p class="nota" style="margin-top:10px"><a href="https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html">OWASP Forgot Password Cheat Sheet</a></p></div>
+    <div class="card" style="background:var(--turquesaSuave);border-color:#bfe6e4"><h3>Microsoft Learn · Entra ID</h3><p>Pase de acceso temporal: código con tiempo límite para el primer ingreso, sin contraseña temporal. Para externos: accesos con vencimiento y revisión trimestral o más frecuente.</p><p class="nota" style="margin-top:10px"><a href="https://learn.microsoft.com/entra/identity/authentication/howto-authentication-temporary-access-pass">Temporary Access Pass</a> · <a href="https://learn.microsoft.com/entra/architecture/6-secure-access-entitlement-managment">Acceso de externos</a></p></div>
+    <div class="card" style="background:var(--ambarSuave);border-color:#f2d7a1"><h3><i>The Operational Auditing Handbook</i></h3><p>Capítulo 36, «System Access Control»: alta con autorización, baja inmediata, revisión periódica y la pregunta sobre cómo se entregan las contraseñas iniciales.</p><p class="nota" style="margin-top:10px">Chambers y Rand, Wiley. Preguntas 1.5, 2.1 a 2.3, 2.5, 2.7, 2.8 y 2.10.</p></div>
   </div>
-  <footer>10</footer>
-</div></section>
+  <div class="pie">ERA · Alta y entrega de usuarios por tramos de control<span class="n">23</span></div>
+</section>
 
-<section class="s"><div class="lam">
-  <header><span class="k">Trazabilidad</span><h2>Qué norma respalda cada tramo</h2></header>
-  <div class="cont">
+<!-- Trazabilidad -->
+<section class="slide">
+  <div class="top"><span class="k">07 · Trazabilidad</span><h2>Qué norma respalda cada tramo</h2><img src="assets/logo_era_blanco.png" alt="ERA"></div>
+  <div class="body">
     <table class="mat">
-      <tr><th>Tramo</th><th>ISO 27001</th><th>OWASP ASVS</th><th>NIST 800-63</th><th>Guía OWASP</th><th>Microsoft</th><th>Manual de auditoría</th></tr>
-      <tr><td>1 Solicitud autorizada</td><td>5.15 · 5.18</td><td>8.2</td><td></td><td></td><td></td><td>1.5 · 2.1</td></tr>
-      <tr><td>2 Perfiles privilegiados</td><td>8.2</td><td>8.2 · 8.3</td><td></td><td></td><td>Vencimiento</td><td>2.5</td></tr>
-      <tr><td>3 Alta de la cuenta</td><td>5.16</td><td>6.3.2</td><td></td><td></td><td></td><td></td></tr>
-      <tr><td>4 Entrega por dos canales</td><td>5.17</td><td>6.4.1 · 6.4.6</td><td>63A 3.8 · 4.1</td><td>Canal aparte</td><td>Pase temporal</td><td>2.10</td></tr>
-      <tr><td>5 Activación</td><td>5.17 · 8.5</td><td>6.2.x · 6.3.3</td><td>63B 3.1.1.2</td><td></td><td></td><td>2.8</td></tr>
-      <tr><td>6 Confirmación y cierre</td><td>8.5</td><td>7.4.1</td><td>63B 4.6</td><td></td><td></td><td></td></tr>
-      <tr><td>7 Restablecimiento</td><td>5.17</td><td>6.4.6 · 6.3.7 · 7.4.3</td><td>63B 4.6</td><td>Toda la guía</td><td></td><td></td></tr>
-      <tr><td>8 Baja</td><td>5.18</td><td>7.4.2</td><td></td><td></td><td></td><td>2.2</td></tr>
-      <tr><td>9 Revisión trimestral</td><td>5.18 · 8.2</td><td></td><td></td><td></td><td>Revisiones de acceso</td><td>2.3 · 2.7</td></tr>
+      <tr><th>Tramo</th><th>ISO 27001</th><th>OWASP ASVS</th><th>NIST 800-63</th><th>Guía OWASP</th><th>Microsoft</th><th>Manual</th></tr>
+      <tr><td><b>1</b> Solicitud autorizada</td><td>5.15 · 5.18</td><td>8.2</td><td>—</td><td>—</td><td>—</td><td>1.5 · 2.1</td></tr>
+      <tr><td><b>2</b> Perfiles privilegiados</td><td>8.2</td><td>8.2 · 8.3</td><td>—</td><td>—</td><td>Vencimiento</td><td>2.5</td></tr>
+      <tr><td><b>3</b> Alta de la cuenta</td><td>5.16</td><td>6.3.2 · 6.4.6</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+      <tr><td><b>4</b> Entrega por dos canales</td><td>5.17</td><td>6.4.1 · 6.4.6</td><td>63A 3.8 · 4.1</td><td>Canal aparte</td><td>Pase temporal</td><td>2.10</td></tr>
+      <tr><td><b>5</b> Activación</td><td>5.17 · 8.5</td><td>6.2.x · 6.3.3</td><td>63B 3.1.1.2</td><td>—</td><td>—</td><td>2.8</td></tr>
+      <tr><td><b>6</b> Confirmación y cierre</td><td>8.5</td><td>7.4.1 · 6.3.7</td><td>63B 4.6</td><td>—</td><td>—</td><td>—</td></tr>
+      <tr><td><b>7</b> Restablecimiento</td><td>5.17</td><td>6.4.6 · 6.3.7 · 7.4.3</td><td>63B 4.6</td><td>Toda la guía</td><td>—</td><td>—</td></tr>
+      <tr><td><b>8</b> Baja</td><td>5.18</td><td>7.4.2</td><td>—</td><td>—</td><td>—</td><td>2.2</td></tr>
+      <tr><td><b>9</b> Revisión trimestral</td><td>5.18 · 8.2</td><td>—</td><td>—</td><td>—</td><td>Revisiones de acceso</td><td>2.3 · 2.7</td></tr>
     </table>
   </div>
-  <footer>11</footer>
-</div></section>
+  <div class="pie">ERA · Alta y entrega de usuarios por tramos de control<span class="n">24</span></div>
+</section>
 
-<section class="s"><div class="lam">
-  <header><span class="k">Siguientes pasos</span><h2>Decisiones que pedir</h2></header>
-  <div class="cont grid2">
-    <ol class="l">
-      <li>Confirmar que el jefe del área autoriza y que Dirección aprueba sólo los perfiles privilegiados.</li>
-      <li>Asignar quién tiene los perfiles «Sistemas» y «Administrador».</li>
-      <li>Registrar en cada alta quién la autorizó.</li>
-      <li>Que ningún perfil de sistemas opere el negocio y que nadie prepare y apruebe lo mismo.</li>
-      <li>Habilitar un buzón institucional de avisos antes de dar de alta usuarios de producción.</li>
-    </ol>
+<!-- Registro de eventos -->
+<section class="slide">
+  <div class="top"><span class="k">08 · Evidencia</span><h2>Registro de eventos para auditoría y minería de procesos</h2><img src="assets/logo_era_blanco.png" alt="ERA"></div>
+  <div class="body g2">
     <div>
-      <div class="key"><b>Para revisar:</b> en cada tramo, ¿quién conoce la contraseña? Si la respuesta es alguien distinto del usuario, el tramo no cumple.</div>
-      <p class="nota" style="margin-top:16px">Material: <a href="index.html">flujo interactivo</a> · <a href="GUION.md">guion para presentarlo</a> · <a href="ASSETS.md">créditos de las imágenes</a>.</p>
+      <p style="margin:0 0 12px;font-size:15px;line-height:1.5">Cada paso deja un evento con folio, autor, hora del servidor y resultado. Con eso se puede medir cuánto tarda un alta, cuántos enlaces caducan y qué cuentas siguen activas sin revisión.</p>
+      <table class="mat"><tr><th>Código</th><th>Actividad</th></tr>
+        <tr><td>USR_SOLICITADO</td><td>Solicitud registrada</td></tr><tr><td>USR_AUTORIZADO · USR_RECHAZADO</td><td>Solicitud aprobada o rechazada</td></tr>
+        <tr><td>USR_CREADO</td><td>Cuenta creada</td></tr><tr><td>USR_ENLACE_ENVIADO · USR_ENLACE_VENCIDO</td><td>Enlace enviado o caducado sin usar</td></tr>
+        <tr><td>USR_ACTIVADO · USR_SEGUNDO_FACTOR</td><td>Contraseña definida y segundo factor registrado</td></tr></table>
+    </div>
+    <div>
+      <table class="mat" style="margin-top:58px"><tr><th>Código</th><th>Actividad</th></tr>
+        <tr><td>USR_PERFIL_CAMBIADO</td><td>Perfil o cuentas visibles cambiados</td></tr><tr><td>USR_RESTABLECIDO</td><td>Contraseña restablecida</td></tr>
+        <tr><td>USR_SUSPENDIDO · USR_REACTIVADO</td><td>Cuenta suspendida o reactivada</td></tr><tr><td>USR_REVISADO</td><td>Acceso confirmado en la revisión trimestral</td></tr>
+        <tr><td>USR_BAJA</td><td>Baja definitiva</td></tr></table>
+      <div class="card" style="margin-top:18px"><h3>Por qué importa</h3><p>Responde a los objetivos del manual de auditoría: «que todo uso del sistema quede registrado» y «que los derechos de acceso se mantengan actualizados».</p></div>
     </div>
   </div>
-  <footer>12</footer>
-</div></section>
+  <div class="pie">ERA · Alta y entrega de usuarios por tramos de control<span class="n">25</span></div>
+</section>
 
-</main>
-<nav class="ctl"><button id="a" aria-label="Anterior">←</button><span id="c">1 / 12</span><button id="s" aria-label="Siguiente">→</button></nav>
+<!-- Decisiones -->
+<section class="slide">
+  <div class="top"><span class="k">09 · Siguientes pasos</span><h2>Decisiones que pedir</h2><img src="assets/logo_era_blanco.png" alt="ERA"></div>
+  <div class="body g2">
+    <ul class="lista">
+      <li><b class="c">1</b>Confirmar que el jefe del área autoriza y que Dirección aprueba sólo los perfiles privilegiados.</li>
+      <li><b class="c">2</b>Asignar quién tiene los perfiles «Sistemas» y «Administrador».</li>
+      <li><b class="c">3</b>Registrar en cada alta quién la autorizó.</li>
+      <li><b class="c">4</b>Que ningún perfil de sistemas opere el negocio y que nadie prepare y apruebe lo mismo.</li>
+      <li><b class="c">5</b>Habilitar el buzón institucional de avisos antes de dar de alta usuarios de producción.</li>
+    </ul>
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="card" style="background:var(--marino);color:#fff;border:none"><h3 style="color:#fff">Pregunta de control</h3><p style="font-size:17px;color:#d8def0">En cada tramo, ¿quién conoce la contraseña? Si es alguien distinto del usuario, el tramo no cumple.</p></div>
+      <div class="card"><h3>Material</h3><p><a href="index.html">Flujo interactivo por tramos</a> · <a href="GUION.md">Guion para presentarlo</a> · <a href="ASSETS.md">Créditos de las imágenes</a></p></div>
+    </div>
+  </div>
+  <div class="pie">ERA · Alta y entrega de usuarios por tramos de control<span class="n">26</span></div>
+</section>
+
+<!-- Cierre -->
+<section class="slide hero">
+  <img class="logo" src="assets/logo_era_blanco.png" alt="ERA">
+  <div class="rayo"></div>
+  <div class="tit" style="top:250px">
+    <div class="kick">Gracias</div>
+    <h1>La contraseña es del usuario.<br>El proceso es de todos.</h1>
+  </div>
+</section>
+
+</div>
+<nav id="nav"><button id="ant" aria-label="Anterior">←</button><span id="cont">1 / 27</span><button id="sig" aria-label="Siguiente">→</button><button id="pant" title="Pantalla completa (F)">⤢</button></nav>
+<div id="zoom"><img alt=""></div>
 <script>
-const m=document.getElementById("m"),secs=[...document.querySelectorAll("section.s")];let cur=0;
-function ir(i){cur=Math.max(0,Math.min(secs.length-1,i));secs[cur].scrollIntoView({behavior:"smooth"});}
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){cur=secs.indexOf(e.target);document.getElementById("c").textContent=(cur+1)+" / "+secs.length;}}),{root:m,threshold:.6});
-secs.forEach(s=>io.observe(s));
-document.getElementById("a").onclick=()=>ir(cur-1);document.getElementById("s").onclick=()=>ir(cur+1);
-document.addEventListener("keydown",e=>{if(["ArrowDown","PageDown","ArrowRight"," "].includes(e.key)){e.preventDefault();ir(cur+1);}if(["ArrowUp","PageUp","ArrowLeft"].includes(e.key)){e.preventDefault();ir(cur-1);}});
+const S=[...document.querySelectorAll(".slide")];let i=0;
+function escala(){const k=Math.min(window.innerWidth/1280,(window.innerHeight-10)/720);S.forEach(s=>s.style.transform=`scale(${k})`);}
+function ver(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach((s,k)=>s.classList.toggle("on",k===i));document.getElementById("cont").textContent=(i+1)+" / "+S.length;document.getElementById("barra").style.width=((i)/(S.length-1)*100)+"%";history.replaceState(null,"","#"+(i+1));}
+document.getElementById("ant").onclick=()=>ver(i-1);document.getElementById("sig").onclick=()=>ver(i+1);
+document.getElementById("pant").onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();};
+document.addEventListener("keydown",e=>{if(document.getElementById("zoom").style.display==="flex"){if(e.key==="Escape")cerrar();return;}
+  if(["ArrowRight","ArrowDown","PageDown"," "].includes(e.key)){e.preventDefault();ver(i+1);}
+  if(["ArrowLeft","ArrowUp","PageUp"].includes(e.key)){e.preventDefault();ver(i-1);}
+  if(e.key==="f"||e.key==="F")document.getElementById("pant").click();});
+document.querySelectorAll(".diag img").forEach(im=>im.parentElement.onclick=()=>{const z=document.getElementById("zoom");z.querySelector("img").src=im.src;z.style.display="flex";});
+function cerrar(){document.getElementById("zoom").style.display="none";}
+document.getElementById("zoom").onclick=cerrar;
+window.addEventListener("resize",escala);escala();
+let tNav;function mostrarNav(){const n=document.getElementById("nav");n.classList.remove("oculto");clearTimeout(tNav);tNav=setTimeout(()=>n.classList.add("oculto"),2500);}
+document.addEventListener("mousemove",mostrarNav);document.addEventListener("keydown",mostrarNav);mostrarNav();
+const h=parseInt(location.hash.slice(1));ver(isNaN(h)?0:h-1);
 </script>
 </body>
 </html>
